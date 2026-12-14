@@ -1,18 +1,26 @@
 param(
-    [string]$JavaFxLib, # 예전 실행 명령도 받을 수 있게 남겨 두며 SDK 경로는 사용하지 않는다.
-    [switch]$CompileOnly # 창을 열지 않고 컴파일만 할 때 사용한다.
+    [Parameter(Mandatory = $true)]
+    [string]$JavaFxLib,
+    [switch]$CompileOnly
 )
-$ErrorActionPreference = 'Stop' # 명령에 실패하면 다음 작업을 진행하지 않는다.
-if ($JavaFxLib) { # 예전 방식의 SDK 경로를 전달했다면 안내한다.
-    Write-Host 'JavaFX는 Maven이 자동으로 받습니다. JavaFxLib 경로는 이제 필요 없습니다.'
+$ErrorActionPreference = 'Stop'
+if (-not (Test-Path -LiteralPath (Join-Path $JavaFxLib 'javafx.controls.jar'))) {
+    throw 'JavaFxLib에 JavaFX SDK의 lib 폴더 경로를 지정하세요.'
 }
-$wrapper = Join-Path $PSScriptRoot 'mvnw.cmd' # 프로젝트에 포함한 Maven 실행 파일이다.
-$pom = Join-Path $PSScriptRoot 'pom.xml' # 두 IDE가 함께 사용하는 빌드 설정이다.
-$goal = 'javafx:run' # 기본으로 게임 창을 실행한다.
-if ($CompileOnly) { # 컴파일만 요청했다면 실행 단계를 바꾼다.
-    $goal = 'compile' # 자바 소스와 리소스만 준비한다.
+$sourceRoot = Join-Path $PSScriptRoot 'src'
+$outputRoot = Join-Path $PSScriptRoot 'bin'
+New-Item -ItemType Directory -Force -Path $outputRoot | Out-Null
+$sources = @(Get-ChildItem -LiteralPath $sourceRoot -Recurse -Filter '*.java' | ForEach-Object { $_.FullName })
+& javac -encoding UTF-8 --release 25 --module-path $JavaFxLib -d $outputRoot $sources
+if ($LASTEXITCODE -ne 0) { throw 'Java 컴파일에 실패했습니다.' }
+# javac는 CSS와 PNG를 복사하지 않으므로 상대 경로를 유지해 출력 폴더에 포함한다.
+Get-ChildItem -LiteralPath $sourceRoot -Recurse -File | Where-Object { $_.Extension -ne '.java' } | ForEach-Object {
+    $relativeResource = $_.FullName.Substring($sourceRoot.Length + 1)
+    $destination = Join-Path $outputRoot $relativeResource
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $destination) | Out-Null
+    Copy-Item -LiteralPath $_.FullName -Destination $destination -Force
 }
-& $wrapper -f $pom $goal # SDK 설치 경로 없이 Maven으로 실행한다.
-if ($LASTEXITCODE -ne 0) { # 실행 결과에 오류가 있는지 확인한다.
-    throw 'Maven 실행에 실패했습니다. 위 오류 문구와 JDK 25 설정을 확인해 주세요.'
+if (-not $CompileOnly) {
+    & java --enable-native-access=javafx.graphics,javafx.media --module-path "$JavaFxLib;$outputRoot" -m omokgame/omokgame.omok
+    if ($LASTEXITCODE -ne 0) { throw 'JavaFX 실행에 실패했습니다.' }
 }

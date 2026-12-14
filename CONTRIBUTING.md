@@ -17,7 +17,7 @@ Public은 누구나 코드를 읽고 내려받을 수 있다는 뜻입니다.
 
 ## 2. 처음 내려받고 열기 — 각 팀원
 
-Git과 JDK 25를 설치합니다. JavaFX와 Maven은 프로젝트의 Maven Wrapper가 자동으로 받습니다.
+Git, JDK 25, 본인의 운영체제와 CPU에 맞는 JavaFX SDK 27.0.1을 설치합니다.
 프로젝트를 보관할 폴더에서 PowerShell을 열고 다음을 실행합니다.
 
 ```powershell
@@ -25,10 +25,10 @@ git clone https://github.com/limjooho/omokgame.git
 cd omokgame
 ```
 
-IntelliJ 또는 VS Code에서 `pom.xml`이 들어 있는 `omokgame` 폴더 전체를 엽니다.
-프로젝트의 JDK는 25로 지정하고 Maven 프로젝트 가져오기를 기다립니다.
-IDE별 실행 방법은 [README의 실행 안내](README.md#팀원이-내려받고-실행하기)를 따릅니다.
-SDK 경로와 JAR 파일은 수동으로 연결하지 않습니다.
+IntelliJ의 Open으로 내려받은 `omokgame` 폴더를 엽니다.
+Project SDK는 JDK 25, `src` 폴더는 Sources Root로 지정합니다.
+JavaFX 연결과 실행 방법은 [README의 실행 안내](README.md#팀원이-내려받고-실행하기)를 따릅니다.
+각자의 JavaFX 설치 경로를 사용하고 다른 팀원의 경로를 그대로 복사하지 않습니다.
 
 ## 3. 작업을 시작할 때 — 기능별 브랜치 만들기
 
@@ -50,12 +50,12 @@ AI는 `feature/ai-jiyun`처럼 팀원마다 다른 브랜치를 사용합니다.
 
 ## 4. 수정한 코드 확인하고 올리기
 
-IntelliJ 또는 VS Code에서 코드를 수정하고 실행해 동작을 확인합니다.
-Windows PowerShell에서는 아래 명령으로 컴파일을 확인할 수 있습니다.
-macOS / Linux에서는 `./mvnw compile`을 사용합니다.
+IntelliJ에서 코드를 수정하고 실행해 동작을 확인합니다.
+PowerShell에서는 아래 명령으로 컴파일을 확인할 수 있습니다.
+경로는 본인의 JavaFX SDK `lib` 폴더로 바꿉니다.
 
 ```powershell
-.\mvnw.cmd compile
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 -JavaFxLib 'C:\javafx-sdk-27.0.1\lib' -CompileOnly
 git status
 git diff
 ```
