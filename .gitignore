@@ -4,6 +4,7 @@
 .classpath
 .project
 .settings/
+.vscode/settings.json
 
 # 컴파일 결과
 bin/

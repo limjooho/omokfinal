@@ -9,14 +9,13 @@
 `src/omokgame/menu.css`에서 색상, 여백, 호버 및 포커스 스타일을 변경할 수 있습니다.
 이미지는 `src/omokgame/assets/gomoku-board.png`, `ai-robot.png`에 있으며
 생성 프롬프트는 같은 폴더의 `PROMPTS.md`에 기록했습니다.
-`run.ps1`은 CSS 및 이미지도 `bin`으로 복사합니다.
+Maven이 CSS, 이미지, 효과음을 `target/classes`로 함께 복사합니다.
 
 ## 팀원이 내려받고 실행하기
 
-Git과 JDK 25, 각자 사용하는 운영체제와 CPU에 맞는 JavaFX SDK 27.0.1을 설치합니다.
-현재 실행 스크립트는 Windows PowerShell 기준입니다.
-JavaFX는 JDK와 별도로 설치하며, 다른 사람의 Downloads 경로를 그대로 쓰지 않습니다.
-공식 설치 안내: https://openjfx.io/openjfx-docs/install-javafx
+Git과 JDK 25를 설치합니다. **JavaFX SDK와 Maven은 별도로 설치하지 않아도 됩니다.**
+`pom.xml`이 JavaFX 27.0.1을 관리하고, Maven Wrapper가 필요한 Maven을 자동으로 받습니다.
+첫 실행에는 Maven Central에 연결할 수 있는 인터넷 환경이 필요합니다.
 
 현재 저장소는 Public이므로 누구나 clone할 수 있습니다.
 팀원이 같은 저장소에 수정 내용을 올리려면 소유자가 Collaborator로 초대하고 팀원이 초대를 수락해야 합니다.
@@ -27,25 +26,74 @@ cd omokgame
 ```
 
 JDK 25의 `java`와 `javac`가 PATH에 등록되어 있는지 확인합니다.
+`JAVA_HOME`을 설정했다면 JDK 25의 설치 폴더를 가리켜야 합니다.
 
 ```powershell
 java -version
 javac -version
+.\mvnw.cmd -v
 ```
 
-프로젝트 폴더에서 실행합니다. `JavaFxLib`는 **팀원 본인이 설치한 SDK의 lib 폴더**로 바꾸세요.
+Windows PowerShell에서는 프로젝트 폴더에서 실행합니다.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 -JavaFxLib 'C:\javafx-sdk-27.0.1\lib'
+.\mvnw.cmd javafx:run
 ```
 
-컴파일만 확인하려면 같은 명령 끝에 `-CompileOnly`를 붙입니다.
-스크립트가 Java 파일을 컴파일하고 CSS, 이미지, 효과음을 `bin`으로 복사합니다.
+컴파일과 리소스 복사만 확인하려면 다음 명령을 사용합니다.
 
-IntelliJ에서는 내려받은 폴더를 열고 Project SDK를 JDK 25로 지정합니다.
-`src`를 Sources Root로 지정하고, Module Dependencies에 본인의 JavaFX SDK `lib` 안의
-`javafx.base.jar`, `javafx.graphics.jar`, `javafx.controls.jar`, `javafx.media.jar`를 추가합니다.
-메인 클래스는 `omokgame.omok`입니다. IDE별 설정 파일은 각 PC에서 생성하며 Git으로 공유하지 않습니다.
+```powershell
+.\mvnw.cmd compile
+```
+
+macOS / Linux에서는 `./mvnw javafx:run`, 컴파일만 할 때는 `./mvnw compile`을 사용합니다.
+JavaFX 네이티브 라이브러리는 Maven이 운영체제에 맞게 받습니다.
+기존 PowerShell 실행 파일도 사용할 수 있습니다.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 -CompileOnly
+```
+
+### IntelliJ IDEA
+
+1. `omokgame` 폴더 또는 최상위 `pom.xml`을 엽니다.
+2. Project SDK와 Maven Runner의 JRE를 JDK 25로 지정합니다.
+3. Maven 프로젝트로 인식하지 않았다면 `pom.xml`을 오른쪽 클릭해 **Add as Maven Project**를 선택합니다.
+4. Maven 창에서 **Reload All Maven Projects**를 실행하고 의존성 다운로드를 기다립니다.
+5. Maven의 `Plugins → javafx → javafx:run` 또는 위의 터미널 명령으로 실행합니다.
+
+이전에 수동으로 연결한 JavaFX SDK 대신 Maven Dependencies를 사용합니다.
+소스 폴더, 모듈 경로, 리소스 경로는 `pom.xml`에서 공통으로 설정하므로 수동으로 지정할 필요가 없습니다.
+
+### VS Code
+
+1. **Extension Pack for Java**를 설치합니다. 폴더를 열면 권장 확장으로도 표시됩니다.
+2. `src`만 열지 말고 **`pom.xml`이 들어 있는 `omokgame` 폴더 전체**를 엽니다.
+3. `Java: Configure Java Runtime`에서 프로젝트에 JDK 25가 사용되는지 확인합니다.
+4. Java / Maven 프로젝트 가져오기와 의존성 다운로드가 끝날 때까지 기다립니다.
+5. `F5`를 누르고 **오목 게임 (Maven)**을 선택하거나, 터미널에서 `.\mvnw.cmd javafx:run`을 실행합니다.
+
+`Ctrl+Shift+B`는 Maven 컴파일을 실행합니다. `Terminal → Run Task → omok: run`으로도 실행할 수 있습니다.
+JavaFX JAR을 Add Library로 하나씩 넣거나 `--module-path`에 SDK 절대 경로를 적을 필요가 없습니다.
+
+### 기존 clone에서 업데이트할 때
+
+현재 작업을 본인 브랜치에 커밋한 뒤 `main`에서 `git pull --ff-only`를 실행합니다.
+새 `pom.xml`을 Maven 프로젝트로 다시 가져오면 됩니다.
+
+예전에 만든 `.vscode/settings.json`에 `java.project.referencedLibraries`, `java.project.sourcePaths`,
+`java.project.outputPath` 같은 수동 설정이 있다면 해당 항목을 제거합니다. 다른 개인 설정은 유지해도 됩니다.
+오류 표시가 남으면 `Java: Clean Java Language Server Workspace`로 프로젝트를 다시 읽습니다.
+
+직접 만든 `.vscode/launch.json`이나 `tasks.json` 때문에 pull이 중단되면 그 파일을 프로젝트 밖에 백업한 뒤 다시 pull합니다.
+내려받은 실행 설정에는 개인 SDK 경로가 들어 있지 않습니다.
+
+오류를 확인할 때는 `.\mvnw.cmd -v`의 Java version / Java home이 JDK 25인지 먼저 확인합니다.
+`JAVA_HOME` 변경 후에는 IDE와 터미널을 다시 열어야 적용됩니다.
+
+메인 클래스는 `omokgame.omok`, 모듈 이름은 `omokgame`입니다.
+Java 소스는 기존 `src/omokgame`, 리소스는 `src/omokgame/assets`와 `menu.css` 위치를 유지합니다.
 
 팀원들은 **내려받기 → 기능별 브랜치 → 수정 → Commit → Push → Pull Request → Merge** 순서로 작업합니다.
 실제 명령어와 충돌 해결 방법은 [팀원 협업 안내](CONTRIBUTING.md)에 정리했습니다.
@@ -91,7 +139,7 @@ SoundManager.PlaySoundEffect(SoundEffect.CANCEL); // 선택 취소
 볼륨은 `SoundManager.java`의 `volume` 값에서 조절하며 0은 무음, 1은 최대입니다.
 일반 효과음은 0.65, 인트로 착수는 0.8, 바람은 0.35, 메뉴 전환은 0.5, 취소는 0.45로 설정했습니다.
 사운드 파일이 없거나 재생에 실패하면 콘솔에 원인을 출력하고 게임은 계속 실행합니다.
-JavaFX SDK의 `javafx.media` 모듈이 필요하며 `run.ps1`은 WAV도 출력 폴더에 복사합니다.
+`pom.xml`의 `javafx-media` 의존성이 재생 기능을 가져오며 Maven은 WAV도 출력 폴더에 복사합니다.
 
 ## 환경설정
 

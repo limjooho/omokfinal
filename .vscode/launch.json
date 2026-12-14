@@ -1,0 +1,14 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "오목 게임 (Maven)",
+            "request": "launch",
+            "mainClass": "omokgame.omok",
+            "projectName": "omokgame",
+            "vmArgs": "--enable-native-access=javafx.graphics,javafx.media",
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}
