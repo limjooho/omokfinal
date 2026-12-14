@@ -18,7 +18,8 @@ Git과 JDK 25, 각자 사용하는 운영체제와 CPU에 맞는 JavaFX SDK 27.0
 JavaFX는 JDK와 별도로 설치하며, 다른 사람의 Downloads 경로를 그대로 쓰지 않습니다.
 공식 설치 안내: https://openjfx.io/openjfx-docs/install-javafx
 
-비공개 저장소이므로 저장소 소유자의 초대를 수락하고 GitHub에 로그인한 뒤 clone합니다.
+현재 저장소는 Public이므로 누구나 clone할 수 있습니다.
+팀원이 같은 저장소에 수정 내용을 올리려면 소유자가 Collaborator로 초대하고 팀원이 초대를 수락해야 합니다.
 
 ```powershell
 git clone https://github.com/limjooho/omokgame.git
@@ -46,8 +47,9 @@ IntelliJ에서는 내려받은 폴더를 열고 Project SDK를 JDK 25로 지정�
 `javafx.base.jar`, `javafx.graphics.jar`, `javafx.controls.jar`, `javafx.media.jar`를 추가합니다.
 메인 클래스는 `omokgame.omok`입니다. IDE별 설정 파일은 각 PC에서 생성하며 Git으로 공유하지 않습니다.
 
-다른 팀원의 변경 사항은 작업 내용을 커밋한 뒤 `git pull`로 받습니다.
-새 기능은 각자 브랜치를 만들어 작업하고 Pull Request로 합칩니다.
+팀원들은 **내려받기 → 기능별 브랜치 → 수정 → Commit → Push → Pull Request → Merge** 순서로 작업합니다.
+실제 명령어와 충돌 해결 방법은 [팀원 협업 안내](CONTRIBUTING.md)에 정리했습니다.
+완성한 코드는 Pull Request로 `main`에 합치고, 다른 팀원들은 `main`에서 `git pull --ff-only`로 받습니다.
 
 ## 구현 범위
 
