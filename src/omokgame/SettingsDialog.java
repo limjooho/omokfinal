@@ -41,7 +41,7 @@ final class SettingsDialog extends Dialog<Void> { // 값을 선택하는 대신 
         Button preview = new Button("소리 미리 듣기"); // 설정한 크기로 소리를 확인한다.
         preview.getStyleClass().add("settings-preview"); // 미리 듣기 버튼의 모양을 정한다.
         preview.setDisable(mute.isSelected() || volume.getValue() == 0); // 소리가 꺼져 있으면 미리 듣기도 끈다.
-        preview.setOnAction(event -> SoundManager.PlaySoundEffect(SoundEffect.STONE_PLACE)); // 착수음으로 볼륨을 확인한다.
+        preview.setOnAction(event -> SoundManager.playSoundEffect(SoundEffect.STONE_PLACE)); // 착수음으로 볼륨을 확인한다.
 
         volume.valueProperty().addListener((observable, oldValue, newValue) -> { // 볼륨을 움직이면 즉시 적용한다.
             GameSettings.setSoundVolume(newValue.doubleValue() / 100); // 0부터 1 사이의 값으로 저장한다.
@@ -64,7 +64,7 @@ final class SettingsDialog extends Dialog<Void> { // 값을 선택하는 대신 
         dark.setSelected(GameSettings.isDarkMode()); // 이전 화면 설정을 표시한다.
         dark.setOnAction(event -> { // 다크 모드를 켜거나 끄면 실행한다.
             ThemeManager.changeTheme(dark.isSelected()); // 선택한 모드로 설정창과 메인 화면을 즉시 바꾼다.
-            SoundManager.PlaySoundEffect(SoundEffect.BUTTON_CLICK); // 현재 음량으로 변경을 알려준다.
+            SoundManager.playSoundEffect(SoundEffect.BUTTON_CLICK); // 현재 음량으로 변경을 알려준다.
         });
         Label displayHint = label("메인 화면과 선택창을 어둡게 표시합니다.", "settings-hint"); // 적용 범위를 설명한다.
         VBox displaySection = new VBox(14, displayHeading, dark, displayHint); // 화면 설정을 한 묶음으로 만든다.
@@ -80,7 +80,7 @@ final class SettingsDialog extends Dialog<Void> { // 값을 선택하는 대신 
         setResultConverter(button -> null); // 설정은 즉시 적용되므로 별도 반환값이 없다.
         setOnHidden(event -> { // 닫기, Esc, X 모두 같은 저장 처리를 한다.
             GameSettings.save(); // 다음 실행에서도 같은 설정을 사용한다.
-            SoundManager.PlaySoundEffect(SoundEffect.CANCEL); // 음소거 상태가 아니면 닫기 소리를 낸다.
+            SoundManager.playSoundEffect(SoundEffect.CANCEL); // 음소거 상태가 아니면 닫기 소리를 낸다.
         });
         ThemeManager.apply(getDialogPane()); // 현재 화면 모드를 설정창에도 적용한다.
     }

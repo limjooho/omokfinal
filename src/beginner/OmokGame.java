@@ -86,7 +86,7 @@ public class OmokGame { // 화면과 별개로 게임 규칙을 처리하는 클
         return -1; // 맨 위까지 차 있으면 놓을 수 없다.
     }
 
-    public boolean place(int x, int z) { // 현재 차례의 돌을 놓는다.
+    public boolean SaveStonePosition(int x, int z) { // [메소드명 변경] 기존 place: 현재 차례의 돌 위치를 저장한다.
         if (isOver() || piePending) { // 게임 종료 또는 파이 룰 선택 중에는 놓지 못한다.
             return false; // 착수에 실패했다는 뜻이다.
         }
@@ -103,7 +103,7 @@ public class OmokGame { // 화면과 별개로 게임 규칙을 처리하는 클
     private void addMove(Move move) { // 일반 착수와 다시 실행이 공통으로 사용하는 부분이다.
         board[move.x][move.y][move.z] = move.color; // 배열에 돌을 저장한다.
         moves.add(move); // 착수 기록의 마지막에 추가한다.
-        if (checkWin(move)) { // 방금 놓은 돌로 5목 이상이 되었는지 확인한다.
+        if (checkVictory(move)) { // 방금 놓은 돌로 5목 이상이 되었는지 확인한다.
             winner = move.color; // 승리한 돌 색을 저장한다.
         }
         turn = 3 - move.color; // 흑돌 다음은 백돌이고 백돌 다음은 흑돌이다.
@@ -127,7 +127,7 @@ public class OmokGame { // 화면과 별개로 게임 규칙을 처리하는 클
         return !undone.isEmpty(); // 되돌린 기록이 있으면 다시 실행할 수 있다.
     }
 
-    public void undo() { // 마지막으로 놓은 돌을 하나 지운다.
+    public void undoMove() { // [메소드명 변경] 기존 undo: 마지막으로 놓은 돌을 하나 지운다.
         if (!canUndo()) { // 돌이 하나도 없는지 확인한다.
             return; // 지울 것이 없으므로 끝낸다.
         }
@@ -155,7 +155,7 @@ public class OmokGame { // 화면과 별개로 게임 규칙을 처리하는 클
         addMove(move); // 같은 위치와 색으로 돌을 다시 놓는다.
     }
 
-    public void reset() { // 새 게임을 시작할 때 모든 상태를 초기화한다.
+    public void resetBoard() { // [메소드명 변경] 기존 reset: 보드를 비우고 게임 상태를 초기화한다.
         board = new int[SIZE][SIZE][SIZE]; // 모든 칸이 0인 새 배열을 만든다.
         moves.clear(); // 착수 기록을 비운다.
         undone.clear(); // 되돌린 기록도 비운다.
@@ -165,8 +165,7 @@ public class OmokGame { // 화면과 별개로 게임 규칙을 처리하는 클
         piePending = false; // 아직 첫 수를 놓지 않았다.
         swapped = false; // 진영도 교환하지 않았다.
     }
-
-    private boolean checkWin(Move move) { // 방금 놓은 돌을 지나는 직선들을 확인한다.
+    private boolean checkVictory(Move move) { // [메소드명 변경] 기존 checkWin: 13개 방향의 5목을 확인한다.
         for (int i = 0; i < directions.length; i++) { // 준비한 13개 방향을 하나씩 확인한다.
             int dx = directions[i][0]; // 가로로 이동하는 양이다.
             int dy = directions[i][1]; // 높이로 이동하는 양이다.

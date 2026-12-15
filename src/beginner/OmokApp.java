@@ -10,7 +10,6 @@ import javafx.animation.Animation; // 타이머의 무한 반복을 설정한다
 import javafx.animation.KeyFrame; // 1초마다 실행할 동작을 지정한다.
 import javafx.animation.Timeline; // 경과 시간을 재는 타이머이다.
 import javafx.application.Application; // JavaFX 화면 클래스의 부모이다.
-import javafx.application.Platform; // 프로그램을 종료할 때 사용한다.
 import javafx.geometry.Insets; // 화면 가장자리의 여백을 정한다.
 import javafx.geometry.Pos; // 버튼과 글자의 정렬 방향을 정한다.
 import javafx.geometry.Rectangle2D; // 모니터에서 사용할 수 있는 화면 범위이다.
@@ -33,7 +32,6 @@ import javafx.stage.Stage; // 프로그램의 창이다.
 import javafx.stage.Modality; // 게임 중에는 뒤의 메뉴를 잠시 막는다.
 import javafx.stage.Window; // 게임을 연 메뉴 창을 전달받는다.
 import javafx.util.Duration; // 타이머의 실행 간격을 정한다.
-import javafx.stage.Modality; // 결과 창이 뜬 상태에서도 화면 뒷부분 클릭 가능
 
 // 먼저 화면 틀을 만들고, 버튼에 게임 기능을 연결하는 클래스이다.
 public class OmokApp extends Application { // JavaFX 화면을 만드는 클래스이다.
@@ -81,7 +79,7 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
         //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         OmokApp app = new OmokApp(); // 이번 게임을 관리할 객체를 만든다.
         //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
-        if (easyAi) { app.ai = new GroqAiPlayer(); }
+        if (easyAi) { app.ai = new GroqAiPlayer(app); } // [정리] 재시도 버튼을 이 게임에 한 번만 연결한다.
         //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         Stage stage = new Stage(); // 메뉴와 별도로 게임 창을 만든다.
         stage.initOwner(owner); // 어느 메뉴에서 연 창인지 지정한다.
@@ -114,7 +112,7 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
         Scene scene = new Scene(root, Math.min(1050, screen.getWidth() * 0.92), Math.min(800, screen.getHeight() * 0.88)); // 모니터에 들어가는 크기로 만든다.
         scene.addEventFilter(ActionEvent.ACTION, event -> { // 버튼을 실행할 때 소리를 낸다.
             if (event.getTarget() instanceof Button) { // 보드 클릭과 버튼 클릭을 구분한다.
-                SoundManager.PlaySoundEffect(SoundEffect.BUTTON_CLICK); // 현재 음량으로 클릭음을 낸다.
+                SoundManager.playSoundEffect(SoundEffect.BUTTON_CLICK); // 현재 음량으로 클릭음을 낸다.
             }
         });
         stage.setScene(scene); // 창에 화면을 넣는다.
@@ -159,7 +157,7 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
     private void connectButtons() { // 버튼 동작과 게임 규칙을 연결한다.
         undo.setOnAction(e -> { // 되돌리기 버튼을 눌렀을 때이다.
             if (!boardView.isBusy()) { // 돌이 떨어지는 중에는 실행하지 않는다.
-                game.undo(); // 마지막 수를 지운다.
+                game.undoMove(); // 마지막 수를 지운다.
                 afterHistoryChange(); // 화면과 시간을 갱신한다.
             }
         });
@@ -167,7 +165,7 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
             if (!boardView.isBusy() && game.canRedo() && !game.isOver()) { // 다시 실행 가능한지 확인한다.
                 game.redo(); // 되돌린 수와 파이 룰 상태를 복원한다.
                 Move move = game.getLastMove(); // 다시 놓은 돌의 정보를 읽는다.
-                boardView.animateStone(move.x, move.y, move.z, move.color); // 복원한 돌도 낙하 효과를 보여 준다.
+                boardView.animateStonePlacement(move.x, move.y, move.z, move.color); // 복원한 돌도 낙하 효과를 보여 준다.
                 refresh(); // 버튼과 차례를 갱신한다.
             }
         });
@@ -198,9 +196,9 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
         if (boardView.isBusy()) { // 앞선 돌이 아직 떨어지는 중인지 확인한다.
             return; // 낙하가 끝날 때까지 기다린다.
         }
-        if (game.place(x, z)) { // 규칙에 맞으면 배열에 돌을 놓는다.
+        if (game.SaveStonePosition(x, z)) { // 규칙에 맞으면 배열에 돌을 놓는다.
             Move move = game.getLastMove(); // 놓인 돌의 층과 색을 확인한다.
-            boardView.animateStone(move.x, move.y, move.z, move.color); // 새 돌의 낙하를 보여 준다.
+            boardView.animateStonePlacement(move.x, move.y, move.z, move.color); // 새 돌의 낙하를 보여 준다.
             refresh(); // 차례, 돌 개수, 파이 룰 안내를 갱신한다.
         }
     }
@@ -217,7 +215,7 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
             seconds = 0; // 경과 시간을 초기화한다.
             clock.stop(); // 타이머의 1초 진행도 초기화한다.
         }
-        boardView.redraw(); // 배열 상태에 맞춰 돌을 다시 그린다.
+        boardView.renderBoard(); // 배열 상태에 맞춰 돌을 다시 그린다.
         refresh(); // 나머지 상태 안내를 갱신한다.
     }
 
@@ -226,28 +224,34 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
         if (ai != null) { ai.cancel(); }
         //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         boardView.cancelDrop(); // 이전 게임의 낙하 효과를 멈춘다.
-        game.reset(); // 모든 돌과 기록을 초기화한다.
+        game.resetBoard(); // 모든 돌과 기록을 초기화한다.
         resultSaved = false; // 새 게임의 결과를 저장할 수 있도록 상태를 초기화한다.
         resultAnnounced = false; // 새 게임에서도 승리음을 재생할 수 있게 한다.
         seconds = 0; // 경과 시간을 초기화한다.
         clock.stop(); // 타이머도 처음 상태로 돌린다.
-        boardView.redraw(); // 빈 보드를 그린다.
+        boardView.renderBoard(); // 빈 보드를 그린다.
         refresh(); // 첫 차례를 표시한다.
     }
 
-    private void saveFinishedGame() { // 게임이 끝났으면 결과를 DB에 저장한다.
+    private void recodeDB() { // [메소드명 변경] 기존 saveFinishedGame: 종료한 경기의 전적을 DB에 저장한다.
         if (!game.isOver() || boardView.isBusy() || resultSaved) { // 마지막 돌의 착지가 끝난 후 한 번만 저장한다.
             return; // 저장할 결과가 없으면 끝낸다.
         }
         resultSaved = true; // 저장 실패 때 화면을 갱신해도 오류창을 반복해서 열지 않는다.
 
         int winnerColor = game.getWinner(); // 승리한 돌 색을 가져온다. 무승부면 0이다.
-        int winnerPlayer = winnerColor == 0 ? 0 : game.getPlayer(winnerColor); // 승리한 사람 번호를 구한다.
-        String winnerColorName = switch (winnerColor) { // DB ENUM 형식에 맞게 돌 색을 문자열로 바꾼다.
-            case 1 -> "BLACK"; // 흑돌 승리이다.
-            case 2 -> "WHITE"; // 백돌 승리이다.
-            default -> null; // 무승부는 승리한 돌 색이 없다.
-        };
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 코드 정리 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+        int winnerPlayer = 0; // 무승부이면 승자가 없다.
+        String winnerColorName = null;
+        if (winnerColor != 0) {
+            winnerPlayer = game.getPlayer(winnerColor);
+        }
+        if (winnerColor == 1) {
+            winnerColorName = "BLACK";
+        } else if (winnerColor == 2) {
+            winnerColorName = "WHITE";
+        }
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 코드 정리 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
 
         try {
             recordRepository.save(winnerPlayer, winnerColorName, seconds, game.getMoveCount()); // 결과를 DB에 저장한다.
@@ -298,11 +302,11 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
             resultAnnounced = true; // 다음 갱신에서 소리가 다시 나지 않도록 한다.
             if (game.getWinner() != 0) { // 무승부에는 승리음을 재생하지 않는다.
                 //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
-                SoundManager.PlaySoundEffect(ai != null && game.getWinner() == 2 ? SoundEffect.DEFEAT : SoundEffect.VICTORY);
+                SoundManager.playSoundEffect(ai != null && game.getWinner() == 2 ? SoundEffect.DEFEAT : SoundEffect.VICTORY);
                 //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
             }
         }
-        saveFinishedGame(); // 게임이 끝난 경우 전적을 한 번 저장한다.
+        recodeDB(); // 게임이 끝난 경우 전적을 한 번 저장한다.
         boardView.updatePreview(); // 선택한 칸의 다음 돌도 갱신한다.
         //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
         if (ai != null) {
@@ -372,7 +376,7 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
         ThemeManager.apply(content); // 작은 창에도 현재 화면 모드를 적용한다.
         content.addEventFilter(ActionEvent.ACTION, event -> { // 시점 버튼도 클릭음을 낸다.
             if (event.getTarget() instanceof Button) { // 버튼을 누른 경우인지 확인한다.
-                SoundManager.PlaySoundEffect(SoundEffect.BUTTON_CLICK); // 기존 효과음을 사용한다.
+                SoundManager.playSoundEffect(SoundEffect.BUTTON_CLICK); // 기존 효과음을 사용한다.
             }
         });
         popup.getContent().add(content); // 창 안에 내용을 넣는다.
@@ -393,22 +397,33 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
         resultWindow.initOwner(boardView.getScene().getWindow()); // 게임 창 위에 결과 창을 표시한다.
         resultWindow.setTitle("게임 결과"); // 작은 창의 제목이다.
         //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
-        String playerName = ai == null ? "1P" : "사람"; // 팀원의 1P 기준 이미지와 AI전의 사람 표시를 함께 유지한다.
-        resultWindow.setHeaderText(playerName + (winnerPlayer == 1 ? " 승리!" : " 패배"));
+        String playerName = "1P";
+        if (ai != null) {
+            playerName = "사람";
+        }
+        if (winnerPlayer == 1) {
+            resultWindow.setHeaderText(playerName + " 승리!");
+        } else {
+            resultWindow.setHeaderText(playerName + " 패배");
+        }
         //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         resultWindow.setContentText("다시 플레이하시겠습니까?"); // 사용자에게 선택을 묻는다.
         resultWindow.setGraphic(omokgame.VictoryArt.createForPlayer(winnerPlayer)); // [수정] 1P 승패 이미지 연결
 
         ButtonType playAgain = new ButtonType("다시 하기", ButtonData.OK_DONE); // 새 게임을 선택하는 버튼이다.
-        ButtonType exit = new ButtonType("종료", ButtonData.CANCEL_CLOSE); // 종료 버튼이다. 창의 X도 같은 선택이다.
-        resultWindow.getButtonTypes().setAll(playAgain, exit); // 기본 버튼 대신 두 버튼을 넣는다.
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 홈 화면 복귀 수정 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+        ButtonType home = new ButtonType("홈으로", ButtonData.CANCEL_CLOSE); // X와 Esc도 홈 화면으로 돌아간다.
+        resultWindow.getButtonTypes().setAll(playAgain, home);
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 홈 화면 복귀 수정 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
 
         resultWindow.setOnHidden(e -> { // 사용자가 선택하여 결과 창이 닫히면 실행한다.
             ButtonType selected = resultWindow.getResult(); // 사용자가 누른 버튼을 확인한다.
             if (selected == playAgain) { // 다시 하기를 선택했다면
                 restart(); // 기존 초기화 메서드로 새 게임을 시작한다.
-            } else if (selected == exit) { // 종료를 선택했다면
-                Platform.exit(); // JavaFX 프로그램을 종료한다.
+            //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 홈 화면 복귀 수정 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+            } else if (selected == home) {
+                ((Stage) resultWindow.getOwner()).close(); // 게임 창만 닫는다. 기존 홈 화면은 그대로 남는다.
+            //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 홈 화면 복귀 수정 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
             }
         });
         resultWindow.show(); // 결과 창을 띄운다. 창이 열려 있는 동안 뒤의 게임 창 조작은 막힌다.

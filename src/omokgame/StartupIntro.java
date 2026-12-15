@@ -115,7 +115,7 @@ final class StartupIntro extends StackPane {
                         new KeyValue(board.scaleXProperty(), 0.96),
                         new KeyValue(board.scaleYProperty(), 0.96)),
                 new KeyFrame(Duration.millis(500),
-                        event -> SoundManager.PlaySoundEffect(SoundEffect.INTRO_SWISH), // 돌이 내려오기 시작할 때 짧은 바람 소리를 낸다.
+                        event -> SoundManager.playSoundEffect(SoundEffect.INTRO_SWISH), // 돌이 내려오기 시작할 때 짧은 바람 소리를 낸다.
                         new KeyValue(board.opacityProperty(), 1, Interpolator.EASE_OUT),
                         new KeyValue(board.scaleXProperty(), 1, Interpolator.EASE_OUT),
                         new KeyValue(board.scaleYProperty(), 1, Interpolator.EASE_OUT),
@@ -127,7 +127,7 @@ final class StartupIntro extends StackPane {
                 new KeyFrame(Duration.millis(720),
                         new KeyValue(stone.opacityProperty(), 1)),
                 new KeyFrame(Duration.millis(1100),
-                        event -> SoundManager.PlaySoundEffect(SoundEffect.INTRO_PLACE), // 돌이 바둑판에 닿는 순간 착수음을 낸다.
+                        event -> SoundManager.playSoundEffect(SoundEffect.INTRO_PLACE), // 돌이 바둑판에 닿는 순간 착수음을 낸다.
                         new KeyValue(stone.translateYProperty(), 0, Interpolator.EASE_IN),
                         new KeyValue(stone.scaleXProperty(), 1),
                         new KeyValue(stone.scaleYProperty(), 1),
@@ -183,7 +183,7 @@ final class StartupIntro extends StackPane {
         animation.stop();
         setOnMouseClicked(null);
         setOnKeyPressed(null);
-        SoundManager.PlaySoundEffect(SoundEffect.MENU_OPEN); // 인트로 종료와 건너뛰기에 같은 메뉴 전환음을 낸다.
+        SoundManager.playSoundEffect(SoundEffect.MENU_OPEN); // 인트로 종료와 건너뛰기에 같은 메뉴 전환음을 낸다.
         onFinished.run();
     }
 

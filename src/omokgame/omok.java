@@ -152,7 +152,7 @@ public class omok extends Application {
             if (event.getTarget() instanceof Button) { // 실제 버튼이 실행된 경우에만 소리를 낸다.
                 Button clicked = (Button) event.getTarget(); // 실행된 버튼을 확인한다.
                 if (!clicked.getStyleClass().contains("intro-skip")) { // 건너뛰기는 메뉴 전환음만 사용한다.
-                    SoundManager.PlaySoundEffect(SoundEffect.BUTTON_CLICK); // 일반 버튼에는 클릭음을 재생한다.
+                    SoundManager.playSoundEffect(SoundEffect.BUTTON_CLICK); // 일반 버튼에는 클릭음을 재생한다.
                 }
             }
         });
@@ -288,9 +288,9 @@ public class omok extends Application {
             if (event.getTarget() instanceof Button) { // 버튼 실행인지 확인한다.
                 Button clicked = (Button) event.getTarget(); // 종료 확인창에서 누른 버튼을 확인한다.
                 if (clicked.isCancelButton()) { // 취소 버튼인지 확인한다.
-                    SoundManager.PlaySoundEffect(SoundEffect.CANCEL); // 취소할 때는 돌아가는 소리를 낸다.
+                    SoundManager.playSoundEffect(SoundEffect.CANCEL); // 취소할 때는 돌아가는 소리를 낸다.
                 } else {
-                    SoundManager.PlaySoundEffect(SoundEffect.BUTTON_CLICK); // 종료를 선택하면 클릭음을 낸다.
+                    SoundManager.playSoundEffect(SoundEffect.BUTTON_CLICK); // 종료를 선택하면 클릭음을 낸다.
                 }
             }
         });
@@ -317,7 +317,7 @@ public class omok extends Application {
         ThemeManager.apply(alert.getDialogPane()); // 안내창에도 현재 화면 모드를 적용한다.
         alert.getDialogPane().addEventFilter(ActionEvent.ACTION, event -> { // 안내창의 확인 버튼 실행을 확인한다.
             if (event.getTarget() instanceof Button) { // 버튼 실행인지 확인한다.
-                SoundManager.PlaySoundEffect(SoundEffect.BUTTON_CLICK); // 안내창에서도 클릭음을 재생한다.
+                SoundManager.playSoundEffect(SoundEffect.BUTTON_CLICK); // 안내창에서도 클릭음을 재생한다.
             }
         });
         alert.showAndWait();

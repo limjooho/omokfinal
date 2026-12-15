@@ -21,6 +21,14 @@ public class GroqAiPlayer {
     private CompletableFuture<HttpResponse<String>> request;
     private String error = "";
 
+    // [정리] 버튼 동작은 화면을 갱신할 때마다 등록하지 않고 처음에 한 번만 연결한다.
+    public GroqAiPlayer(OmokApp app) {
+        retry.setOnAction(event -> {
+            error = "";
+            app.refresh();
+        });
+    }
+
     public static boolean hasKey() {
         String key = System.getenv("GROQ_API_KEY");
         return key != null && !key.isBlank();
@@ -30,15 +38,23 @@ public class GroqAiPlayer {
     void update(OmokGame game, OmokApp app, Label status, boolean falling) {
         retry.setVisible(!error.isEmpty());
         retry.setManaged(!error.isEmpty());
-        retry.setOnAction(event -> { error = ""; app.refresh(); });
         if (game.isOver()) {
-            if (game.getWinner() != 0) {
-                status.setText(game.getWinner() == 1 ? "사람 승리!" : "AI 승리!");
+            if (game.getWinner() == 1) {
+                status.setText("사람 승리!");
+            } else if (game.getWinner() == 2) {
+                status.setText("AI 승리!");
             }
             return;
         }
-        if (game.getTurn() == 1) { status.setText("사람 차례 (흑)"); return; }
-        status.setText(error.isEmpty() ? "AI가 생각 중입니다… (백)" : error);
+        if (game.getTurn() == 1) {
+            status.setText("사람 차례 (흑)");
+            return;
+        }
+        if (error.isEmpty()) {
+            status.setText("AI가 생각 중입니다… (백)");
+        } else {
+            status.setText(error);
+        }
         if (falling || request != null || !error.isEmpty()) { return; }
         if (game.isPiePending()) { game.choosePie(false); } // AI는 진영을 바꾸지 않는다.
 
@@ -55,9 +71,10 @@ public class GroqAiPlayer {
         job.whenComplete((response, problem) -> Platform.runLater(() -> {
             if (request != job) { return; } // 새 게임 전의 응답은 사용하지 않는다.
             request = null;
-            if (problem != null || response.statusCode() != 200) {
-                error = problem != null ? "연결 실패 · AI 다시 시도를 눌러주세요."
-                        : "Groq 오류 " + response.statusCode() + " · 키 또는 무료 한도를 확인하세요.";
+            if (problem != null) {
+                error = "연결 실패 · AI 다시 시도를 눌러주세요.";
+            } else if (response.statusCode() != 200) {
+                error = "Groq 오류 " + response.statusCode() + " · 키 또는 무료 한도를 확인하세요.";
             } else {
                 int[] move = readMove(response.body());
                 if (move != null && game.getEmptyFloor(move[0], move[1]) != -1) {
@@ -91,8 +108,7 @@ public class GroqAiPlayer {
                 for (int z = 0; z < OmokGame.SIZE; z++) {
                     int stone = game.getStone(x, y, z);
                     if (stone != 0) {
-                        prompt.append('(').append(x).append(',').append(y).append(',')
-                                .append(z).append(',').append(stone).append(") ");
+                        prompt.append("(" + x + "," + y + "," + z + "," + stone + ") ");
                     }
                 }
             }
@@ -101,7 +117,7 @@ public class GroqAiPlayer {
         for (int x = 0; x < OmokGame.SIZE; x++) {
             for (int z = 0; z < OmokGame.SIZE; z++) {
                 if (game.getEmptyFloor(x, z) != -1) {
-                    prompt.append('(').append(x).append(',').append(z).append(") ");
+                    prompt.append("(" + x + "," + z + ") ");
                 }
             }
         }

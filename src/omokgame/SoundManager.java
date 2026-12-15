@@ -6,7 +6,7 @@ import javafx.scene.media.AudioClip; // 짧은 효과음을 재생할 때 사용
 public class SoundManager { // 여러 화면에서 같은 재생 메소드를 사용한다.
     private static AudioClip[] sounds = new AudioClip[10]; // 읽어 둔 효과음 열 개를 보관한다.
 
-    public static void PlaySoundEffect(SoundEffect effect) { // 전달받은 종류에 맞는 효과음을 재생한다.
+    public static void playSoundEffect(SoundEffect effect) { // [메소드명 변경] 기존 PlaySoundEffect: 종류에 맞는 효과음을 재생한다.
         if (effect == null || GameSettings.isMuted() || GameSettings.getSoundVolume() == 0) { // 무음 설정이면 모든 효과음을 건너뛴다.
             return; // 메소드를 끝낸다.
         }

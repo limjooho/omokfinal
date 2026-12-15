@@ -45,7 +45,7 @@ final class AiDifficultyDialog extends Dialog<String> {
         setResultConverter(button -> null); // 취소하거나 X를 누르면 난이도를 반환하지 않는다.
         setOnCloseRequest(event -> { // 버튼, Esc, X로 창을 닫는 경우를 모두 확인한다.
             if (getResult() == null) { // 난이도를 선택하지 않고 닫은 경우다.
-                SoundManager.PlaySoundEffect(SoundEffect.CANCEL); // 취소음을 한 번만 재생한다.
+                SoundManager.playSoundEffect(SoundEffect.CANCEL); // 취소음을 한 번만 재생한다.
             }
         });
         setOnShown(event -> { // 창이 열리면 마지막에 선택했던 버튼에 초점을 준다.
@@ -80,9 +80,9 @@ final class AiDifficultyDialog extends Dialog<String> {
         card.setGraphic(graphic); // 완성한 내용을 버튼에 넣는다.
         card.setOnAction(event -> { // 카드 하나를 누르면 바로 선택한다.
             if (hard) { // 어려움 카드인지 확인한다.
-                SoundManager.PlaySoundEffect(SoundEffect.SELECT_HARD); // 낮고 강한 선택음을 낸다.
+                SoundManager.playSoundEffect(SoundEffect.SELECT_HARD); // 낮고 강한 선택음을 낸다.
             } else {
-                SoundManager.PlaySoundEffect(SoundEffect.SELECT_NORMAL); // 밝고 부드러운 선택음을 낸다.
+                SoundManager.playSoundEffect(SoundEffect.SELECT_NORMAL); // 밝고 부드러운 선택음을 낸다.
             }
             setResult(difficulty); // 누른 카드의 난이도를 결과로 저장한다.
             close(); // 선택창을 닫고 호출한 메서드로 돌아간다.

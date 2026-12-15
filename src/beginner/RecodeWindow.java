@@ -13,6 +13,9 @@ import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.Node;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
@@ -32,13 +35,13 @@ import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
+import java.net.URL;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Collectors;
 
 /** 오목 게임의 플레이어 전적을 보여주는 창. */
 public class RecodeWindow extends Application {
@@ -95,7 +98,7 @@ public class RecodeWindow extends Application {
         Scene scene = new Scene(root, 1000, 760);
         scene.addEventFilter(ActionEvent.ACTION, event -> { // 전적 창의 버튼 클릭을 확인한다.
             if (event.getTarget() instanceof Button) { // 검색 버튼에 효과음을 붙인다.
-                SoundManager.PlaySoundEffect(SoundEffect.BUTTON_CLICK); // 현재 설정한 음량으로 재생한다.
+                SoundManager.playSoundEffect(SoundEffect.BUTTON_CLICK); // 현재 설정한 음량으로 재생한다.
             }
         });
         stage.setTitle("오목 게임 전적");
@@ -117,7 +120,7 @@ public class RecodeWindow extends Application {
     }
 
     private HBox createProfileCard() {
-        javafx.scene.Node avatar = createProfileAvatar(); // [수정] 프로필 이미지 사용
+        Node avatar = createProfileAvatar(); // [수정] 프로필 이미지 사용
 
         Label nickname = new Label("1P의 전적");
         nickname.setStyle("-fx-text-fill: " + TEXT + "; -fx-font-size: 20px; -fx-font-weight: bold;");
@@ -135,13 +138,13 @@ public class RecodeWindow extends Application {
         return card;
     }
 
-    private javafx.scene.Node createProfileAvatar() { // [추가] 프로필 이미지 로딩
-        var resource = RecodeWindow.class.getResource("/omokgame/assets/profile.png"); // [추가] 이미지 경로
+    private Node createProfileAvatar() { // [추가] 프로필 이미지 로딩
+        URL resource = RecodeWindow.class.getResource("/omokgame/assets/profile.png"); // [정리] 자료형을 직접 적는다.
         if (resource == null) {
             return new Circle(36, Color.web(ACCENT)); // [추가] 이미지 누락 시 대체 표시
         }
-        var image = new javafx.scene.image.Image(resource.toExternalForm()); // [추가] 이미지 읽기
-        var avatar = new javafx.scene.image.ImageView(image); // [추가] 화면 요소 생성
+        Image image = new Image(resource.toExternalForm()); // [추가] 이미지 읽기
+        ImageView avatar = new ImageView(image); // [추가] 화면 요소 생성
         avatar.setFitWidth(72); // [추가] 너비
         avatar.setFitHeight(72); // [추가] 높이
         avatar.setPreserveRatio(true); // [추가] 비율 유지
@@ -190,7 +193,8 @@ public class RecodeWindow extends Application {
         Label label = new Label(labelText);
         label.setStyle("-fx-text-fill: " + MUTED + "; -fx-font-size: 12px;");
         Label number = new Label(value);
-        number.setStyle("-fx-text-fill: " + (color.isEmpty() ? "" + TEXT + "" : color)
+        // [정리] 빈 문자열을 앞뒤로 더하던 중복 표현을 없앤다.
+        number.setStyle("-fx-text-fill: " + (color.isEmpty() ? TEXT : color)
                 + "; -fx-font-size: 22px; -fx-font-weight: bold;");
         VBox item = new VBox(5, label, number);
         grid.add(item, column, 0);
@@ -244,9 +248,20 @@ public class RecodeWindow extends Application {
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
-                setText(empty ? null : item);
-                String color = "승리".equals(item) ? WIN : "패배".equals(item) ? LOSS : MUTED;
-                setStyle(empty ? "" : "-fx-text-fill: " + color + "; -fx-font-weight: bold;");
+                // [정리] 빈 칸, 승리, 패배를 순서대로 확인한다.
+                if (empty) {
+                    setText(null);
+                    setStyle("");
+                    return;
+                }
+                setText(item);
+                String color = MUTED;
+                if ("승리".equals(item)) {
+                    color = WIN;
+                } else if ("패배".equals(item)) {
+                    color = LOSS;
+                }
+                setStyle("-fx-text-fill: " + color + "; -fx-font-weight: bold;");
             }
         });
         TableColumn<DisplayMatchRecord, String> color = column("돌 색", DisplayMatchRecord::stone, 100);
@@ -285,18 +300,26 @@ public class RecodeWindow extends Application {
     private void refreshMatches() {
         if (table.getColumns().isEmpty()) return;
         loadMatches();
-        String result = resultFilter == null || resultFilter.getValue() == null ? "전체 결과" : resultFilter.getValue();
-        String opponent = opponentFilter == null ? "" : opponentFilter.getText().trim().toLowerCase(Locale.ROOT);
-        LocalDate date = datePicker == null ? null : datePicker.getValue();
-        final String selectedResult = result;
-        final String nameQuery = opponent;
-        final LocalDate selectedDate = date;
-        filteredMatches = allMatches.stream()
-                .filter(match -> selectedResult == null || "전체 결과".equals(selectedResult) || selectedResult.equals(match.result()))
-                .filter(match -> nameQuery.isEmpty() || match.opponent().toLowerCase(Locale.ROOT).contains(nameQuery))
-                .filter(match -> selectedDate == null || match.date().startsWith(selectedDate.toString()))
-                .collect(Collectors.toList());
-        int pages = Math.max(1, (int) Math.ceil(filteredMatches.size() / (double) PAGE_SIZE));
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 코드 정리 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+        String result = resultFilter.getValue();
+        String opponent = opponentFilter.getText().trim().toLowerCase(Locale.ROOT);
+        LocalDate date = datePicker.getValue();
+        filteredMatches = new ArrayList<>();
+        for (DisplayMatchRecord match : allMatches) {
+            if (result != null && !"전체 결과".equals(result) && !result.equals(match.result())) {
+                continue; // 선택한 승패와 다르면 제외한다.
+            }
+            if (!match.opponent().toLowerCase(Locale.ROOT).contains(opponent)) {
+                continue; // 입력한 상대 이름이 없으면 제외한다.
+            }
+            if (date != null && !match.date().startsWith(date.toString())) {
+                continue; // 선택한 날짜와 다르면 제외한다.
+            }
+            filteredMatches.add(match);
+        }
+        int pages = (filteredMatches.size() + PAGE_SIZE - 1) / PAGE_SIZE;
+        if (pages == 0) { pages = 1; }
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 코드 정리 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         pagination.setPageCount(pages);
         if (pagination.getCurrentPageIndex() >= pages) pagination.setCurrentPageIndex(0);
         showPage(pagination.getCurrentPageIndex());
@@ -321,8 +344,13 @@ public class RecodeWindow extends Application {
                     result = "패배";
                     losses++;
                 }
-                String stone = "BLACK".equals(record.winnerColor()) ? "흑" :
-                        "WHITE".equals(record.winnerColor()) ? "백" : "-";
+                // [정리] 중첩된 조건식 대신 if문으로 돌 색을 구한다.
+                String stone = "-";
+                if ("BLACK".equals(record.winnerColor())) {
+                    stone = "흑";
+                } else if ("WHITE".equals(record.winnerColor())) {
+                    stone = "백";
+                }
                 String duration = String.format(Locale.ROOT, "%02d분 %02d초",
                         record.durationSeconds() / 60, record.durationSeconds() % 60);
                 loaded.add(new DisplayMatchRecord(record.playedAt().format(DISPLAY_DATE_FORMAT), "2P",

@@ -1,5 +1,6 @@
 package omokgame;
 
+import java.net.URL;
 import javafx.scene.Node;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -25,15 +26,15 @@ public final class VictoryArt {
     }
 
     private static Node load(String path, String description) {
-        var resource = VictoryArt.class.getResource(path); // [수정] 이미지 경로를 인자로 받는다.
+        URL resource = VictoryArt.class.getResource(path); // [정리] 변수의 자료형을 직접 적는다.
         if (resource == null) {
             return null;
         }
-        var image = new Image(resource.toExternalForm());
+        Image image = new Image(resource.toExternalForm());
         if (image.isError()) {
             return null;
         }
-        var view = new ImageView(image);
+        ImageView view = new ImageView(image);
         view.setFitWidth(200);
         view.setFitHeight(200);
         view.setPreserveRatio(true);

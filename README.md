@@ -67,23 +67,23 @@ IntelliJ에서는 내려받은 폴더를 열고 Project SDK를 JDK 25로 지정�
 
 ## 효과음 사용
 
-`SoundManager.PlaySoundEffect()`에 `SoundEffect` 종류를 전달해 재생합니다.
+`SoundManager.playSoundEffect()`에 `SoundEffect` 종류를 전달해 재생합니다.
 메인 화면과 안내창에는 짧은 클릭음을 연결했습니다.
 인트로에서는 0.5초에 하강 소리, 돌이 바둑판에 닿는 1.1초에 착수음을 재생합니다.
 인트로가 끝나거나 건너뛰면 남은 인트로 소리를 멈추고 메뉴 전환음을 재생합니다.
 난이도 카드에는 전용 선택음만 사용하며, 취소 버튼과 Esc, X에는 취소음을 연결했습니다.
 
 ```java
-SoundManager.PlaySoundEffect(SoundEffect.BUTTON_CLICK); // 버튼 클릭
-SoundManager.PlaySoundEffect(SoundEffect.INTRO_PLACE);  // 인트로 착수
-SoundManager.PlaySoundEffect(SoundEffect.STONE_PLACE);  // 게임 중 정상 착수 후 호출
-SoundManager.PlaySoundEffect(SoundEffect.VICTORY);      // 사용자 승리 확정 후 호출
-SoundManager.PlaySoundEffect(SoundEffect.DEFEAT);       // 사용자 패배 확정 후 호출
-SoundManager.PlaySoundEffect(SoundEffect.INTRO_SWISH); // 인트로에서 돌이 내려오기 시작할 때
-SoundManager.PlaySoundEffect(SoundEffect.MENU_OPEN); // 메뉴가 나타날 때
-SoundManager.PlaySoundEffect(SoundEffect.SELECT_NORMAL); // 보통 난이도 선택
-SoundManager.PlaySoundEffect(SoundEffect.SELECT_HARD); // 어려움 난이도 선택
-SoundManager.PlaySoundEffect(SoundEffect.CANCEL); // 선택 취소
+SoundManager.playSoundEffect(SoundEffect.BUTTON_CLICK); // 버튼 클릭
+SoundManager.playSoundEffect(SoundEffect.INTRO_PLACE);  // 인트로 착수
+SoundManager.playSoundEffect(SoundEffect.STONE_PLACE);  // 게임 중 정상 착수 후 호출
+SoundManager.playSoundEffect(SoundEffect.VICTORY);      // 사용자 승리 확정 후 호출
+SoundManager.playSoundEffect(SoundEffect.DEFEAT);       // 사용자 패배 확정 후 호출
+SoundManager.playSoundEffect(SoundEffect.INTRO_SWISH); // 인트로에서 돌이 내려오기 시작할 때
+SoundManager.playSoundEffect(SoundEffect.MENU_OPEN); // 메뉴가 나타날 때
+SoundManager.playSoundEffect(SoundEffect.SELECT_NORMAL); // 보통 난이도 선택
+SoundManager.playSoundEffect(SoundEffect.SELECT_HARD); // 어려움 난이도 선택
+SoundManager.playSoundEffect(SoundEffect.CANCEL); // 선택 취소
 ```
 
 게임 화면과 승패 판정은 아직 구현 전이므로 STONE_PLACE, VICTORY, DEFEAT는 호출 준비만 되어 있습니다.

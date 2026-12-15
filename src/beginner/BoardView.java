@@ -159,7 +159,7 @@ public class BoardView extends StackPane { // 일반 화면 안에 3D 보드를 
         return stone; // 완성한 돌을 돌려준다.
     }
 
-    public void redraw() { // 되돌리기나 새 게임 후 보드의 돌을 다시 그린다.
+    public void renderBoard() { // [메소드명 변경] 기존 redraw: JavaFX 3D 장면의 돌을 다시 그린다.
         stones.getChildren().clear(); // 기존에 그린 돌을 지운다.
         marks.getChildren().clear(); // 기존 승리 표시도 지운다.
         for (int x = 0; x < OmokGame.SIZE; x++) { // 모든 가로 칸을 확인한다.
@@ -172,12 +172,12 @@ public class BoardView extends StackPane { // 일반 화면 안에 3D 보드를 
                 }
             }
         }
-        showWin(); // 승리한 경우 연결된 돌을 표시한다.
+        highlightWinningLine(); // 승리한 경우 연결된 돌을 표시한다.
         updatePreview(); // 다음 착수 위치도 갱신한다.
         fitCamera(); // 돌 높이에 맞게 화면을 조정한다.
     }
 
-    public void animateStone(int x, int y, int z, int color) { // 새 돌이 떨어지는 모습을 만든다.
+    public void animateStonePlacement(int x, int y, int z, int color) { // [메소드명 변경] 기존 animateStone: 돌 낙하 애니메이션이다.
         Sphere stone = makeStone(x, y, z, color); // 마지막 돌의 모양을 만든다.
         stones.getChildren().add(stone); // 기존 돌 위에 새 돌을 추가한다.
         double end = stoneY(y); // 착지할 높이이다.
@@ -187,7 +187,7 @@ public class BoardView extends StackPane { // 일반 화면 안에 3D 보드를 
         drop = new Timeline(); // 낙하를 재생할 타임라인을 만든다.
         drop.getKeyFrames().add(new KeyFrame(Duration.ZERO, new KeyValue(stone.translateYProperty(), end - 160))); // 위에서 출발한다.
         drop.getKeyFrames().add(new KeyFrame(Duration.millis(300), event -> { // 처음 바닥에 닿는 순간이다.
-            SoundManager.PlaySoundEffect(SoundEffect.STONE_PLACE); // 현재 음량과 음소거 설정으로 착수음을 낸다.
+            SoundManager.playSoundEffect(SoundEffect.STONE_PLACE); // 현재 음량과 음소거 설정으로 착수음을 낸다.
             playPlaceEffect(x, y, z, stone); // 돌이 살짝 커지고 먼지가 퍼지는 효과를 보여 준다.
         }, new KeyValue(stone.translateYProperty(), end, Interpolator.EASE_IN))); // 돌을 착지 높이까지 내린다.
         drop.getKeyFrames().add(new KeyFrame(Duration.millis(420), new KeyValue(stone.translateYProperty(), end - 12))); // 한 번 튀어 오른다.
@@ -196,7 +196,7 @@ public class BoardView extends StackPane { // 일반 화면 안에 3D 보드를 
         drop.getKeyFrames().add(new KeyFrame(Duration.millis(660), new KeyValue(stone.translateYProperty(), end))); // 완전히 멈춘다.
         drop.setOnFinished(e -> { // 애니메이션이 끝났을 때 실행한다.
             busy = false; // 다시 조작할 수 있게 한다.
-            redraw(); // 승리 표시와 미리보기를 갱신한다.
+            renderBoard(); // 승리 표시와 미리보기를 갱신한다.
             app.refresh(); // 버튼과 차례 표시를 갱신한다.
             app.showGameOver(); // 승리한 경우에만 다시 하기와 종료를 고르는 창을 연다. //추가된 것
         });
@@ -255,7 +255,7 @@ public class BoardView extends StackPane { // 일반 화면 안에 3D 보드를 
         busy = false; // 조작 잠금을 해제한다.
     }
 
-    private int[] pickColumn(MouseEvent event) { // 클릭한 물체에서 기둥 번호를 구한다.
+    private int[] getGridPosition(MouseEvent event) { // [메소드명 변경] 기존 pickColumn: 마우스로 선택한 기둥 좌표를 구한다.
         Node node = event.getPickResult().getIntersectedNode(); // 마우스가 가리킨 도형이다.
         if (node == null) { // 아무 도형도 가리키지 않은 경우이다.
             return null; // 선택한 칸이 없다.
@@ -303,14 +303,14 @@ public class BoardView extends StackPane { // 일반 화면 안에 3D 보드를 
         });
         scene3d.setOnMouseReleased(e -> { // 마우스 버튼을 놓는 순간이다.
             if (!dragged && e.getButton() == MouseButton.PRIMARY) { // 왼쪽 클릭이고 회전하지 않은 경우이다.
-                int[] column = pickColumn(e); // 선택한 기둥을 찾는다.
+                int[] column = getGridPosition(e); // 선택한 기둥을 찾는다.
                 if (column != null) { // 유효한 기둥을 선택한 경우이다.
                     app.place(column[0], column[1]); // 화면 담당 클래스에 착수를 요청한다.
                 }
             }
         });
         scene3d.setOnMouseMoved(e -> { // 마우스를 누르지 않고 움직이는 순간이다.
-            int[] column = pickColumn(e); // 마우스 아래의 기둥을 찾는다.
+            int[] column = getGridPosition(e); // 마우스 아래의 기둥을 찾는다.
             hoverX = -1; // 기본값은 선택 없음이다.
             if (column != null) { // 기둥을 가리킨 경우이다.
                 hoverX = column[0]; // 가로 칸을 저장한다.
@@ -384,7 +384,7 @@ public class BoardView extends StackPane { // 일반 화면 안에 3D 보드를 
         camera.setTranslateZ((bounds.getMinZ() + bounds.getMaxZ()) / 2 - distance * zoom); // 계산한 거리에 카메라를 둔다.
     }
 
-    private void showWin() { // 승리한 돌 자체를 밝은 황금색으로 바꾼다.
+    private void highlightWinningLine() { // [메소드명 변경] 기존 showWin: 승리한 돌을 금색으로 강조한다.
         PhongMaterial gold = new PhongMaterial(); // 3D 돌의 표면에 사용할 재질을 만든다. PhongMaterial: 재질 클래스
         gold.setDiffuseColor(Color.GOLD); // 재질의 기본 색을 황금색으로 정한다.
 
