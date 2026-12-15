@@ -1,11 +1,11 @@
 # 팀원 협업 안내
 
-이 문서는 `omokgame`을 내려받아 열고, 각자 수정한 코드를 하나로 합치는 방법입니다.
+이 문서는 `omokfinal`을 내려받아 열고, 각자 수정한 코드를 하나로 합치는 방법입니다.
 `main`은 팀원들이 함께 사용하는 완성본이고, 브랜치는 기능을 개발하는 별도의 작업 공간입니다.
 
 ## 1. 팀원 초대하기 — 저장소 소유자
 
-저장소: https://github.com/limjooho/omokgame
+저장소: https://github.com/limjooho/omokfinal
 
 1. 소유자 계정으로 저장소의 Settings를 엽니다.
 2. Collaborators → Add people에서 팀원의 GitHub 아이디를 검색해 초대합니다.
@@ -21,11 +21,11 @@ Git, JDK 25, 본인의 운영체제와 CPU에 맞는 JavaFX SDK 27.0.1을 설치
 프로젝트를 보관할 폴더에서 PowerShell을 열고 다음을 실행합니다.
 
 ```powershell
-git clone https://github.com/limjooho/omokgame.git
-cd omokgame
+git clone https://github.com/limjooho/omokfinal.git
+cd omokfinal
 ```
 
-IntelliJ의 Open으로 내려받은 `omokgame` 폴더를 엽니다.
+IntelliJ의 Open으로 내려받은 `omokfinal` 폴더를 엽니다.
 Project SDK는 JDK 25, `src` 폴더는 Sources Root로 지정합니다.
 JavaFX 연결과 실행 방법은 [README의 실행 안내](README.md#팀원이-내려받고-실행하기)를 따릅니다.
 각자의 JavaFX 설치 경로를 사용하고 다른 팀원의 경로를 그대로 복사하지 않습니다.

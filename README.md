@@ -22,8 +22,8 @@ JavaFX는 JDK와 별도로 설치하며, 다른 사람의 Downloads 경로를 �
 팀원이 같은 저장소에 수정 내용을 올리려면 소유자가 Collaborator로 초대하고 팀원이 초대를 수락해야 합니다.
 
 ```powershell
-git clone https://github.com/limjooho/omokgame.git
-cd omokgame
+git clone https://github.com/limjooho/omokfinal.git
+cd omokfinal
 ```
 
 JDK 25의 `java`와 `javac`가 PATH에 등록되어 있는지 확인합니다.
