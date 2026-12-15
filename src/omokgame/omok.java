@@ -126,7 +126,7 @@ public class omok extends Application {
         settings.setVisible(false); // 인트로 중에는 설정 버튼을 숨긴다.
         settings.setOnAction(event -> gameoption()); // 환경설정 메소드를 실행한다.
         StackPane.setAlignment(settings, Pos.BOTTOM_LEFT); // 화면의 왼쪽 아래에 고정한다.
-        StackPane.setMargin(settings, new Insets(0, 0, 18, 18)); // 화면 끝에서 조금 떨어뜨린다.
+        StackPane.setMargin(settings, new Insets(0, 0, 54, 18)); // 아래쪽 여백을 늘려 버튼을 조금 위로 올린다.
         root.getChildren().add(settings); // 메뉴 위에 작은 버튼을 올린다.
 
         // 인트로가 끝나거나 건너뛰면 기존의 네 버튼 메뉴를 표시한다.
