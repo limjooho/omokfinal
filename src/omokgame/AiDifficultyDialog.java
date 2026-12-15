@@ -28,7 +28,9 @@ final class AiDifficultyDialog extends Dialog<String> {
         Label eyebrow = label("CHOOSE YOUR CHALLENGE", "difficulty-eyebrow"); // 작은 안내 문구다.
         Label title = label("어떤 상대에게 도전할까요?", "difficulty-heading"); // 선택창의 큰 제목이다.
         Label hint = label("얼굴 카드를 눌러 난이도를 선택하세요.", "difficulty-hint"); // 선택 방법을 알려준다.
-        Button normal = createCard("보통", "차분하게 한 수씩", false); // 초록색 얼굴의 보통 버튼이다.
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+        Button normal = createCard("쉬움", "차분하게 한 수씩", false); // 쉬움만 API 대전을 지원한다.
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         Button hard = createCard("어려움", "더 치열한 한 판", true); // 붉은 얼굴의 어려움 버튼이다.
         HBox cards = new HBox(20, normal, hard); // 두 버튼을 같은 가로줄에 배치한다.
         cards.setAlignment(Pos.CENTER); // 두 카드를 가운데로 정렬한다.

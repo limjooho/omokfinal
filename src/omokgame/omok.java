@@ -31,7 +31,9 @@ import javafx.util.Duration;
 public class omok extends Application {
 
     private Stage window;
-    private String selectedAiDifficulty = "보통"; // 처음 난이도는 보통으로 설정한다.
+    //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+    private String selectedAiDifficulty = "쉬움"; // 처음 난이도는 쉬움이다.
+    //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
 
     @Override
     public void start(Stage stage) {
@@ -252,8 +254,13 @@ public class omok extends Application {
         AiDifficultyDialog dialog = new AiDifficultyDialog(window, selectedAiDifficulty); // 얼굴 카드 두 개가 있는 창을 만든다.
         dialog.showAndWait().ifPresent(difficulty -> { // 선택을 확정했을 때만 실행한다.
             selectedAiDifficulty = difficulty; // 확정한 난이도를 저장한다.
-            showMessage("AI 대전", "난이도 선택 완료", selectedAiDifficulty + " 난이도를 선택했습니다."); // 선택 결과를 알려준다.
-            // 추후 이 위치에서 선택한 난이도로 AI 게임 화면을 연다.
+            //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+            if ("어려움".equals(difficulty)) {
+                showMessage("AI 대전", "어려움", "향후 구현 예정입니다");
+            } else {
+                OmokApp.openAi(window); // 쉬움은 Groq API로 대전한다.
+            }
+            //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         });
     }
 

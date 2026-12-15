@@ -56,13 +56,41 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
     private boolean resultSaved = false; // 이번 판의 전적 저장을 이미 시도했는지 확인한다.
     private boolean resultAnnounced = false; // 같은 승리음을 여러 번 재생하지 않게 한다.
 
+    //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+    private GroqAiPlayer ai; // null이면 기존 2인 대전이다.
+
+    public static void openAi(Window owner) {
+        if (!GroqAiPlayer.hasKey()) {
+            Alert notice = new Alert(Alert.AlertType.INFORMATION,
+                    "GROQ_API_KEY 환경 변수를 등록한 뒤 프로그램을 다시 실행하세요.");
+            notice.initOwner(owner);
+            ThemeManager.apply(notice.getDialogPane());
+            notice.show();
+            return;
+        }
+        open(owner, true);
+    }
+    //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
+
     public static void open(Window owner) { // 메인 메뉴에서 게임 창을 여는 메소드이다.
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+        open(owner, false);
+    }
+
+    private static void open(Window owner, boolean easyAi) {
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         OmokApp app = new OmokApp(); // 이번 게임을 관리할 객체를 만든다.
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+        if (easyAi) { app.ai = new GroqAiPlayer(); }
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         Stage stage = new Stage(); // 메뉴와 별도로 게임 창을 만든다.
         stage.initOwner(owner); // 어느 메뉴에서 연 창인지 지정한다.
         stage.initModality(Modality.WINDOW_MODAL); // 게임 창이 중복으로 열리지 않게 한다.
         stage.setOnHidden(event -> app.stop()); // 창을 닫으면 타이머와 애니메이션을 정리한다.
         app.start(stage); // JavaFX를 다시 실행하지 않고 게임 화면을 연다.
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+        if (easyAi) { stage.setTitle("3D 오목 - AI 대전 (쉬움)"); }
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
     }
 
     @Override // 부모 클래스 Application에 있는 start 메서드를 구현한다.
@@ -103,9 +131,15 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
         Button restart = new Button("새 게임"); // 게임을 처음부터 시작하는 버튼이다.
         FlowPane buttons = new FlowPane(10, 8); // 메뉴 버튼을 줄에 맞게 배치한다.
         buttons.getChildren().addAll(settings, undo, redo, stats, history, restart); // 메뉴 버튼을 순서대로 넣는다.
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+        if (ai != null) { buttons.getChildren().add(ai.retry); }
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         white.setStroke(Color.GRAY); // 흰 돌이 배경에서도 보이도록 테두리를 준다.
         HBox colors = new HBox(6, black, new Label("흑"), white, new Label("백")); // 돌 색과 차례 표시를 묶는다.
-        Tooltip.install(colors, new Tooltip("첫 수는 흑돌입니다. 첫 수 뒤에 2P가 진영을 선택합니다.")); // 파이 룰 설명이다.
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+        Tooltip.install(colors, new Tooltip(ai == null ? "첫 수는 흑돌입니다. 첫 수 뒤에 2P가 진영을 선택합니다."
+                : "사람은 흑돌, AI는 백돌입니다. AI는 진영을 유지합니다."));
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         FlowPane info = new FlowPane(16, 8); // 차례, 수, 시간을 담는다.
         info.getChildren().addAll(colors, status, count, time); // 상태 표시를 순서대로 넣는다.
         pieRow.getChildren().addAll(new Label("파이 룰: 2P가 진영을 선택하세요."), swap, keep); // 파이 룰 선택 줄이다.
@@ -154,6 +188,13 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
     }
 
     public void place(int x, int z) { // 보드에서 클릭한 칸에 돌을 놓는다.
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+        if (ai != null && game.getTurn() == 2) { return; } // AI 차례의 사람 클릭을 막는다.
+        placeAi(x, z);
+    }
+
+    void placeAi(int x, int z) { // 사람과 AI 모두 같은 기존 착수 규칙을 사용한다.
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         if (boardView.isBusy()) { // 앞선 돌이 아직 떨어지는 중인지 확인한다.
             return; // 낙하가 끝날 때까지 기다린다.
         }
@@ -181,6 +222,9 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
     }
 
     private void restart() { // 새 게임을 시작한다.
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+        if (ai != null) { ai.cancel(); }
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         boardView.cancelDrop(); // 이전 게임의 낙하 효과를 멈춘다.
         game.reset(); // 모든 돌과 기록을 초기화한다.
         resultSaved = false; // 새 게임의 결과를 저장할 수 있도록 상태를 초기화한다.
@@ -253,11 +297,22 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
         if (game.isOver() && !boardView.isBusy() && !resultAnnounced) { // 마지막 돌이 멈춘 뒤 결과를 알린다.
             resultAnnounced = true; // 다음 갱신에서 소리가 다시 나지 않도록 한다.
             if (game.getWinner() != 0) { // 무승부에는 승리음을 재생하지 않는다.
-                SoundManager.PlaySoundEffect(SoundEffect.VICTORY); // 두 명이 함께 하는 게임이므로 승리음을 낸다.
+                //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+                SoundManager.PlaySoundEffect(ai != null && game.getWinner() == 2 ? SoundEffect.DEFEAT : SoundEffect.VICTORY);
+                //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
             }
         }
         saveFinishedGame(); // 게임이 끝난 경우 전적을 한 번 저장한다.
         boardView.updatePreview(); // 선택한 칸의 다음 돌도 갱신한다.
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+        if (ai != null) {
+            undo.setDisable(true); // 쉬움 AI전은 되돌리기와 다시 실행을 지원하지 않는다.
+            redo.setDisable(true);
+            pieRow.setVisible(false); // AI는 백돌을 유지하므로 파이 룰 선택을 숨긴다.
+            pieRow.setManaged(false);
+            ai.update(game, this, status, boardView.isBusy());
+        }
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
     }
 
     public void showHover(String text) { // 보드 클래스에서 좌표 설명을 전달할 때 사용한다.
@@ -337,7 +392,10 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
         resultWindow.initModality(Modality.NONE); // 다른 창도 조작할 수 있게 설정
         resultWindow.initOwner(boardView.getScene().getWindow()); // 게임 창 위에 결과 창을 표시한다.
         resultWindow.setTitle("게임 결과"); // 작은 창의 제목이다.
-        resultWindow.setHeaderText(winnerPlayer + "P가 승리했습니다!"); // 승리한 사람을 표시한다.
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+        String winnerName = ai == null ? winnerPlayer + "P" : winnerPlayer == 1 ? "사람" : "AI";
+        resultWindow.setHeaderText(winnerName + " 승리!");
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         resultWindow.setContentText("다시 플레이하시겠습니까?"); // 사용자에게 선택을 묻는다.
 
         ButtonType playAgain = new ButtonType("다시 하기", ButtonData.OK_DONE); // 새 게임을 선택하는 버튼이다.
@@ -357,6 +415,9 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
 
     @Override // JavaFX가 창을 닫을 때 호출하는 메서드이다.
     public void stop() { // 종료할 때 실행 중인 동작을 정리한다.
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+        if (ai != null) { ai.cancel(); }
+        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 추가 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         if (clock != null) { // 게임 화면을 준비한 뒤에만 타이머를 정리한다.
             clock.stop(); // 경과 시간 타이머를 멈춘다.
         }
