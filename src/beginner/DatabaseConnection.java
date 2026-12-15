@@ -9,7 +9,7 @@ public class DatabaseConnection {
 
     // MySQL 서버 주소, 포트(기본값 3306), 데이터베이스 이름
     private static final String URL =
-            "jdbc:mysql://localhost:3306/omok_history";
+            "jdbc:mysql://localhost:3307/omok_history";
 
     // DB 연결을 만들어 반환한다.
     public static Connection getConnection() throws SQLException {
