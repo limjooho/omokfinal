@@ -133,7 +133,7 @@ public class RecodeWindow extends Application {
     }
 
     private HBox createProfileCard() {
-        Circle avatar = new Circle(36, Color.web(ACCENT));
+        javafx.scene.Node avatar = createProfileAvatar(); // [수정] 프로필 이미지 사용
 
         Label nickname = new Label("1P의 전적");
         nickname.setStyle("-fx-text-fill: " + TEXT + "; -fx-font-size: 20px; -fx-font-weight: bold;");
@@ -149,6 +149,21 @@ public class RecodeWindow extends Application {
         card.setPadding(new Insets(18));
         card.setStyle(cardStyle());
         return card;
+    }
+
+    private javafx.scene.Node createProfileAvatar() { // [추가] 프로필 이미지 로딩
+        var resource = RecodeWindow.class.getResource("/omokgame/assets/profile.png"); // [추가] 이미지 경로
+        if (resource == null) {
+            return new Circle(36, Color.web(ACCENT)); // [추가] 이미지 누락 시 대체 표시
+        }
+        var image = new javafx.scene.image.Image(resource.toExternalForm()); // [추가] 이미지 읽기
+        var avatar = new javafx.scene.image.ImageView(image); // [추가] 화면 요소 생성
+        avatar.setFitWidth(72); // [추가] 너비
+        avatar.setFitHeight(72); // [추가] 높이
+        avatar.setPreserveRatio(true); // [추가] 비율 유지
+        avatar.setClip(new Circle(36, 36, 36)); // [추가] 원형 표시
+        avatar.setAccessibleText("흑돌과 백돌 프로필"); // [추가] 접근성 설명
+        return avatar; // [추가] 프로필 반환
     }
 
     private GridPane createStatisticsCard() {

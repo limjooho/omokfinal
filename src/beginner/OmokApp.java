@@ -337,8 +337,9 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
         resultWindow.initModality(Modality.NONE); // 다른 창도 조작할 수 있게 설정
         resultWindow.initOwner(boardView.getScene().getWindow()); // 게임 창 위에 결과 창을 표시한다.
         resultWindow.setTitle("게임 결과"); // 작은 창의 제목이다.
-        resultWindow.setHeaderText(winnerPlayer + "P가 승리했습니다!"); // 승리한 사람을 표시한다.
+        resultWindow.setHeaderText(winnerPlayer == 1 ? "1P 승리!" : "1P 패배"); // [수정] 1P 기준으로 결과 표시
         resultWindow.setContentText("다시 플레이하시겠습니까?"); // 사용자에게 선택을 묻는다.
+        resultWindow.setGraphic(omokgame.VictoryArt.createForPlayer(winnerPlayer)); // [수정] 1P 승패 이미지 연결
 
         ButtonType playAgain = new ButtonType("다시 하기", ButtonData.OK_DONE); // 새 게임을 선택하는 버튼이다.
         ButtonType exit = new ButtonType("종료", ButtonData.CANCEL_CLOSE); // 종료 버튼이다. 창의 X도 같은 선택이다.
