@@ -51,7 +51,7 @@ public class RecodeWindow extends Application {
     private final String TEXT = GameSettings.isDarkMode() ? "#e1e8f2" : "#1F2937"; // 일반 글자색이다.
     private final String FIELD = GameSettings.isDarkMode() ? "#293647" : "#FFFFFF"; // 검색칸의 배경색이다.
     private final String BORDER = GameSettings.isDarkMode() ? "#465268" : "#D8E0EA"; // 검색칸과 표의 테두리이다.
-    private final String HEADER = GameSettings.isDarkMode() ? "#293647" : "#EAF0F8"; // 표 제목과 닫기 버튼의 배경이다.
+    private final String HEADER = GameSettings.isDarkMode() ? "#293647" : "#EAF0F8"; // 표 제목과 버튼의 배경이다.
     private final String TRACK = GameSettings.isDarkMode() ? "#41566b" : "#E8EDF5"; // 승률 막대의 배경이다.
     private static final DateTimeFormatter DISPLAY_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
@@ -87,15 +87,14 @@ public class RecodeWindow extends Application {
     public void start(Stage stage) {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: " + BACKGROUND + ";");
-        root.setTop(createHeader(stage));
         root.setCenter(createCenter());
-        root.setBottom(createFooter(stage));
+
         ThemeManager.apply(root); // 날짜 선택창과 기본 컨트롤에도 테마를 적용한다.
 
         refreshMatches();
         Scene scene = new Scene(root, 1000, 760);
         scene.addEventFilter(ActionEvent.ACTION, event -> { // 전적 창의 버튼 클릭을 확인한다.
-            if (event.getTarget() instanceof Button) { // 검색과 닫기 버튼에 효과음을 붙인다.
+            if (event.getTarget() instanceof Button) { // 검색 버튼에 효과음을 붙인다.
                 SoundManager.PlaySoundEffect(SoundEffect.BUTTON_CLICK); // 현재 설정한 음량으로 재생한다.
             }
         });
@@ -104,21 +103,6 @@ public class RecodeWindow extends Application {
         stage.setMinHeight(650);
         stage.setScene(scene);
         stage.show();
-    }
-
-    private HBox createHeader(Stage stage) {
-        Label title = new Label("오목 게임 전적");
-        title.setStyle("-fx-text-fill: " + TEXT + "; -fx-font-size: 22px; -fx-font-weight: bold;");
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        Button close = new Button("닫기");
-        close.setStyle(buttonStyle(false));
-        close.setOnAction(event -> stage.close());
-
-        HBox header = new HBox(12, title, spacer, close);
-        header.setAlignment(Pos.CENTER_LEFT);
-        header.setPadding(new Insets(18, 24, 14, 24));
-        return header;
     }
 
     private VBox createCenter() {
@@ -133,7 +117,7 @@ public class RecodeWindow extends Application {
     }
 
     private HBox createProfileCard() {
-        Circle avatar = new Circle(36, Color.web(ACCENT));
+        javafx.scene.Node avatar = createProfileAvatar(); // [수정] 프로필 이미지 사용
 
         Label nickname = new Label("1P의 전적");
         nickname.setStyle("-fx-text-fill: " + TEXT + "; -fx-font-size: 20px; -fx-font-weight: bold;");
@@ -149,6 +133,21 @@ public class RecodeWindow extends Application {
         card.setPadding(new Insets(18));
         card.setStyle(cardStyle());
         return card;
+    }
+
+    private javafx.scene.Node createProfileAvatar() { // [추가] 프로필 이미지 로딩
+        var resource = RecodeWindow.class.getResource("/omokgame/assets/profile.png"); // [추가] 이미지 경로
+        if (resource == null) {
+            return new Circle(36, Color.web(ACCENT)); // [추가] 이미지 누락 시 대체 표시
+        }
+        var image = new javafx.scene.image.Image(resource.toExternalForm()); // [추가] 이미지 읽기
+        var avatar = new javafx.scene.image.ImageView(image); // [추가] 화면 요소 생성
+        avatar.setFitWidth(72); // [추가] 너비
+        avatar.setFitHeight(72); // [추가] 높이
+        avatar.setPreserveRatio(true); // [추가] 비율 유지
+        avatar.setClip(new Circle(36, 36, 36)); // [추가] 원형 표시
+        avatar.setAccessibleText("흑돌과 백돌 프로필"); // [추가] 접근성 설명
+        return avatar; // [추가] 프로필 반환
     }
 
     private GridPane createStatisticsCard() {
@@ -281,18 +280,6 @@ public class RecodeWindow extends Application {
         column.setCellValueFactory(data -> new SimpleStringProperty(getter.apply(data.getValue())));
         column.setPrefWidth(width);
         return column;
-    }
-
-    private VBox createFooter(Stage stage) {
-        Button close = new Button("닫기");
-        close.setStyle(buttonStyle(false));
-        close.setOnAction(event -> stage.close());
-        HBox actions = new HBox(close);
-        actions.setAlignment(Pos.CENTER_RIGHT);
-
-        VBox footer = new VBox(actions);
-        footer.setPadding(new Insets(0, 24, 20, 24));
-        return footer;
     }
 
     private void refreshMatches() {

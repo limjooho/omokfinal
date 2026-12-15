@@ -393,10 +393,11 @@ public class OmokApp extends Application { // JavaFX 화면을 만드는 클래�
         resultWindow.initOwner(boardView.getScene().getWindow()); // 게임 창 위에 결과 창을 표시한다.
         resultWindow.setTitle("게임 결과"); // 작은 창의 제목이다.
         //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
-        String winnerName = ai == null ? winnerPlayer + "P" : winnerPlayer == 1 ? "사람" : "AI";
-        resultWindow.setHeaderText(winnerName + " 승리!");
+        String playerName = ai == null ? "1P" : "사람"; // 팀원의 1P 기준 이미지와 AI전의 사람 표시를 함께 유지한다.
+        resultWindow.setHeaderText(playerName + (winnerPlayer == 1 ? " 승리!" : " 패배"));
         //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ Groq AI 수정 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
         resultWindow.setContentText("다시 플레이하시겠습니까?"); // 사용자에게 선택을 묻는다.
+        resultWindow.setGraphic(omokgame.VictoryArt.createForPlayer(winnerPlayer)); // [수정] 1P 승패 이미지 연결
 
         ButtonType playAgain = new ButtonType("다시 하기", ButtonData.OK_DONE); // 새 게임을 선택하는 버튼이다.
         ButtonType exit = new ButtonType("종료", ButtonData.CANCEL_CLOSE); // 종료 버튼이다. 창의 X도 같은 선택이다.
