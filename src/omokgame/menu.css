@@ -126,3 +126,11 @@
 .dark-mode .slider .track { -fx-background-color: #41566b; }
 .dark-mode .slider .thumb { -fx-background-color: #78d8bc; }
 .dark-mode .dialog-pane > .button-bar > .container { -fx-background-color: transparent; }
+
+/* 팀원의 3D 게임과 작은 안내창에도 같은 화면 모드를 적용한다. */
+.game-screen { -fx-background-color: #f1ede6; }
+.game-menu { -fx-background-color: #e6e0f0; }
+.game-popup { -fx-background-color: #f9f5ff; -fx-border-color: #9b8eb0; -fx-font-size: 14px; }
+.game-screen.dark-mode { -fx-background-color: #171e2b; }
+.dark-mode .game-menu { -fx-background-color: #273447; }
+.game-popup.dark-mode { -fx-background-color: #202b3c; -fx-border-color: #465268; }

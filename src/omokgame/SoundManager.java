@@ -27,7 +27,7 @@ public class SoundManager { // 여러 화면에서 같은 재생 메소드를 �
                 break; // 다른 경우는 확인하지 않는다.
             case STONE_PLACE: // 게임 중 착수 소리를 고른다.
                 number = 2; // 배열의 세 번째 자리를 사용한다.
-                fileName = "stone-place.wav"; // 게임 중 착수 파일이다.
+                fileName = "place.wav"; // 게임 중 착수 파일이다.
                 break; // 다른 경우는 확인하지 않는다.
             case VICTORY: // 승리 소리를 고른다.
                 number = 3; // 배열의 네 번째 자리를 사용한다.

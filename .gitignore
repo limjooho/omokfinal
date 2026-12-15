@@ -10,6 +10,7 @@ bin/
 classes/
 out/
 target/
+test-bin/
 *.class
 
 # 개인 환경설정과 로컬 인증 정보
@@ -18,3 +19,6 @@ omok-settings.properties
 .env.*
 !.env.example
 *.log
+
+# PC에서 따로 설치하는 JDBC 드라이버
+lib/*.jar

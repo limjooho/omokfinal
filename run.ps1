@@ -21,6 +21,8 @@ Get-ChildItem -LiteralPath $sourceRoot -Recurse -File | Where-Object { $_.Extens
     Copy-Item -LiteralPath $_.FullName -Destination $destination -Force
 }
 if (-not $CompileOnly) {
-    & java --enable-native-access=javafx.graphics,javafx.media --module-path "$JavaFxLib;$outputRoot" -m omokgame/omokgame.omok
+    # 전적 저장용 MySQL JDBC 드라이버를 lib에 넣으면 실행할 때 함께 읽는다.
+    $driverPath = Join-Path $PSScriptRoot 'lib/*'
+    & java --enable-native-access=javafx.graphics,javafx.media --class-path $driverPath --module-path "$JavaFxLib;$outputRoot" -m omokgame/omokgame.omok
     if ($LASTEXITCODE -ne 0) { throw 'JavaFX 실행에 실패했습니다.' }
 }
