@@ -1,35 +1,25 @@
 package omokgame;
 
-import javafx.animation.Interpolator;
-import javafx.animation.KeyFrame;
-import javafx.animation.KeyValue;
-import javafx.animation.Timeline;
-import javafx.beans.binding.Bindings;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.Group;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.effect.DropShadow;
-import javafx.scene.input.KeyCode;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.scene.paint.CycleMethod;
-import javafx.scene.paint.RadialGradient;
-import javafx.scene.paint.Stop;
-import javafx.scene.shape.Circle;
-import javafx.scene.shape.Ellipse;
-import javafx.scene.shape.Line;
-import javafx.scene.shape.Rectangle;
-import javafx.util.Duration;
+import javafx.animation.*;
+import javafx.beans.binding.*;
+import javafx.geometry.*;
+import javafx.scene.*;
+import javafx.scene.control.*;
+import javafx.scene.effect.*;
+import javafx.scene.input.*;
+import javafx.scene.layout.*;
+import javafx.scene.paint.*;
+import javafx.scene.shape.*;
+import javafx.util.*;
 
-/** 실행할 때 한 번 재생하는 바둑판 착수 인트로. */
+
+// 게임 시작 전에 보여 줄 인트로
 final class StartupIntro extends StackPane {
     private final Timeline animation;
     private final Runnable onFinished;
     private boolean finished;
 
+    // 연결: omok.java의 start()에서 생성. 인트로 종료 후 실행할 메뉴 표시 코드를 전달받음
     StartupIntro(Runnable onFinished) {
         this.onFinished = onFinished;
         getStyleClass().add("startup-intro");
@@ -43,7 +33,8 @@ final class StartupIntro extends StackPane {
         VBox caption = new VBox(8, title, subtitle);
         caption.setAlignment(Pos.CENTER);
 
-        // 15 x 15 교차점. 중앙 좌표 (230, 230)에 흑돌을 놓는다.
+        
+        // 인트로용 판은 장식용이며 실제 게임판과 크기가 다름
         Rectangle wood = new Rectangle(460, 460);
         wood.setArcWidth(32);
         wood.setArcHeight(32);
@@ -78,7 +69,8 @@ final class StartupIntro extends StackPane {
                 new Stop(1, Color.web("#10151b"))));
         stone.setEffect(new DropShadow(8, 2, 5, Color.web("#21190f", 0.4)));
 
-        // Group의 바깥쪽 래퍼가 배율을 반영해 작은 창에서도 중앙에 배치한다.
+        
+        // 작은 창에서도 그림이 잘리지 않도록 크기 맞추기
         Group artwork = new Group(board, shadow, ripple, stone);
         StackPane boardSlot = new StackPane(new Group(artwork));
         boardSlot.setMinSize(0, 0);
@@ -108,14 +100,15 @@ final class StartupIntro extends StackPane {
         caption.setOpacity(0);
         caption.setTranslateY(12);
 
-        // 시간(밀리초)별 상태를 지정하면 JavaFX가 중간 프레임을 보간한다.
+        
+        // 돌 낙하, 착수음, 제목 표시 순서로 재생
         animation = new Timeline(
                 new KeyFrame(Duration.ZERO,
                         new KeyValue(board.opacityProperty(), 0),
                         new KeyValue(board.scaleXProperty(), 0.96),
                         new KeyValue(board.scaleYProperty(), 0.96)),
                 new KeyFrame(Duration.millis(500),
-                        event -> SoundManager.playSoundEffect(SoundEffect.INTRO_SWISH), // 돌이 내려오기 시작할 때 짧은 바람 소리를 낸다.
+                        event -> SoundManager.playSoundEffect(SoundEffect.INTRO_SWISH), 
                         new KeyValue(board.opacityProperty(), 1, Interpolator.EASE_OUT),
                         new KeyValue(board.scaleXProperty(), 1, Interpolator.EASE_OUT),
                         new KeyValue(board.scaleYProperty(), 1, Interpolator.EASE_OUT),
@@ -127,7 +120,7 @@ final class StartupIntro extends StackPane {
                 new KeyFrame(Duration.millis(720),
                         new KeyValue(stone.opacityProperty(), 1)),
                 new KeyFrame(Duration.millis(1100),
-                        event -> SoundManager.playSoundEffect(SoundEffect.INTRO_PLACE), // 돌이 바둑판에 닿는 순간 착수음을 낸다.
+                        event -> SoundManager.playSoundEffect(SoundEffect.INTRO_PLACE), 
                         new KeyValue(stone.translateYProperty(), 0, Interpolator.EASE_IN),
                         new KeyValue(stone.scaleXProperty(), 1),
                         new KeyValue(stone.scaleYProperty(), 1),
@@ -158,6 +151,7 @@ final class StartupIntro extends StackPane {
             event.consume();
             finish();
         });
+        // Esc, Space, Enter로 인트로 건너뛰기
         setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ESCAPE
                     || event.getCode() == KeyCode.SPACE
@@ -168,13 +162,15 @@ final class StartupIntro extends StackPane {
         });
     }
 
-    void gamestartintro() { // 게임 최초 실행 시 인트로 애니메이션을 시작한다.
+    // 연결: omok.java의 start()에서 창을 띄운 뒤 호출
+    void gamestartintro() { 
         if (!finished) {
             requestFocus();
             animation.playFromStart();
         }
     }
 
+    // 자동 종료와 건너뛰기가 겹쳐도 메뉴는 한 번만 열기
     private void finish() {
         if (finished) {
             return;
@@ -183,7 +179,8 @@ final class StartupIntro extends StackPane {
         animation.stop();
         setOnMouseClicked(null);
         setOnKeyPressed(null);
-        SoundManager.playSoundEffect(SoundEffect.MENU_OPEN); // 인트로 종료와 건너뛰기에 같은 메뉴 전환음을 낸다.
+        SoundManager.playSoundEffect(SoundEffect.MENU_OPEN); 
+        // 연결: omok.java의 start()에서 전달한 메뉴 표시 코드 실행
         onFinished.run();
     }
 

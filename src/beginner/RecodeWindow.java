@@ -1,402 +1,123 @@
 package beginner;
 
-import omokgame.GameSettings; // 전적 창도 메뉴에서 고른 화면 모드를 사용한다.
-import omokgame.ThemeManager; // 공통 컨트롤에 현재 테마를 적용한다.
-import omokgame.SoundEffect; // 공통 버튼 효과음이다.
-import omokgame.SoundManager; // 음량과 음소거 설정을 이어서 사용한다.
-import javafx.event.ActionEvent; // 전적 창에서 누르는 버튼을 확인한다.
-import javafx.stage.Modality; // 전적 창을 닫기 전까지 뒤의 메뉴를 잠근다.
-import javafx.application.Application;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.Scene;
-import javafx.scene.Node;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.Label;
-import javafx.scene.control.Pagination;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
-import javafx.stage.Stage;
-import javafx.stage.Window;
+import java.sql.*;
+import java.util.*;
 
-import java.net.URL;
-import java.sql.SQLException;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
+import javafx.application.*;
+import javafx.beans.property.*;
+import javafx.geometry.*;
+import javafx.scene.*;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.stage.*;
+import omokgame.*;
 
-/** 오목 게임의 플레이어 전적을 보여주는 창. */
+
+// DB에 저장된 전적과 1P 승률 표시
 public class RecodeWindow extends Application {
-    private final String BACKGROUND = GameSettings.isDarkMode() ? "#171e2b" : "#F4F6FA"; // 창을 열 때 배경색을 정한다.
-    private final String CARD = GameSettings.isDarkMode() ? "#202b3c" : "#FFFFFF"; // 전적 카드의 배경색이다.
-    private static final String ACCENT = "#2563EB";
-    private static final String WIN = "#16A34A";
-    private static final String LOSS = "#DC2626";
-    private final String MUTED = GameSettings.isDarkMode() ? "#aebdce" : "#64748B"; // 보조 글자가 읽히도록 한다.
-    private final String TEXT = GameSettings.isDarkMode() ? "#e1e8f2" : "#1F2937"; // 일반 글자색이다.
-    private final String FIELD = GameSettings.isDarkMode() ? "#293647" : "#FFFFFF"; // 검색칸의 배경색이다.
-    private final String BORDER = GameSettings.isDarkMode() ? "#465268" : "#D8E0EA"; // 검색칸과 표의 테두리이다.
-    private final String HEADER = GameSettings.isDarkMode() ? "#293647" : "#EAF0F8"; // 표 제목과 버튼의 배경이다.
-    private final String TRACK = GameSettings.isDarkMode() ? "#41566b" : "#E8EDF5"; // 승률 막대의 배경이다.
-    private static final DateTimeFormatter DISPLAY_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-
-    private final ObservableList<DisplayMatchRecord> allMatches = FXCollections.observableArrayList();
     private final MatchRecordRepository recordRepository = new MatchRecordRepository();
-    private final TableView<DisplayMatchRecord> table = new TableView<>();
-    private final Pagination pagination = new Pagination(1, 0);
-    private ComboBox<String> resultFilter;
-    private DatePicker datePicker;
-    private TextField opponentFilter;
-    private List<DisplayMatchRecord> filteredMatches = List.of();
-    private static final int PAGE_SIZE = 5;
-    private Label totalGamesValue;
-    private Label winsValue;
-    private Label lossesValue;
-    private Label winRateValue;
-    private Region winRateFill;
-    private HBox winRateBar;
-    private boolean recordsLoaded;
+    private final TableView<MatchRecord> table = new TableView<>();
+    private final Label winRate = new Label("1P 승률: 0.0%");
 
-    /** OmokApp에서 같은 JavaFX 실행기 안에 전적 창을 연다. */
+    
+    // 메뉴나 게임 위에 전적 창 열기
+    // 연결: omok.java의 openHistoryButton()과 OmokApp.java의 전적 버튼에서 호출
     public static void open(Window owner) {
         RecodeWindow window = new RecodeWindow();
         Stage stage = new Stage();
-        if (owner != null) { // 메뉴나 게임에서 연 경우이다.
-            stage.initOwner(owner); // 전적 창의 부모를 지정한다.
-            stage.initModality(Modality.WINDOW_MODAL); // 같은 전적 창이 중복으로 열리지 않게 한다.
+        if (owner != null) {
+            stage.initOwner(owner);
+            stage.initModality(Modality.WINDOW_MODAL);
         }
         window.start(stage);
     }
 
     @Override
     public void start(Stage stage) {
-        BorderPane root = new BorderPane();
-        root.setStyle("-fx-background-color: " + BACKGROUND + ";");
-        root.setCenter(createCenter());
+        Label title = new Label("경기 전적");
+        title.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+        winRate.setStyle("-fx-font-size: 18px;");
+        Label description = new Label("최근 최대 1,000경기 기준");
 
-        ThemeManager.apply(root); // 날짜 선택창과 기본 컨트롤에도 테마를 적용한다.
+        configureTable();
+        VBox root = new VBox(12, title, winRate, description, table);
+        root.setPadding(new Insets(20));
+        root.getStyleClass().add("game-screen");
+        VBox.setVgrow(table, Priority.ALWAYS);
+        ThemeManager.apply(root);
 
-        refreshMatches();
-        Scene scene = new Scene(root, 1000, 760);
-        scene.addEventFilter(ActionEvent.ACTION, event -> { // 전적 창의 버튼 클릭을 확인한다.
-            if (event.getTarget() instanceof Button) { // 검색 버튼에 효과음을 붙인다.
-                SoundManager.playSoundEffect(SoundEffect.BUTTON_CLICK); // 현재 설정한 음량으로 재생한다.
-            }
-        });
+        loadMatches();
         stage.setTitle("오목 게임 전적");
-        stage.setMinWidth(780);
-        stage.setMinHeight(650);
-        stage.setScene(scene);
+        stage.setScene(new Scene(root, 600, 450));
+        stage.setMinWidth(450);
+        stage.setMinHeight(300);
         stage.show();
     }
 
-    private VBox createCenter() {
-        HBox profile = createProfileCard();
-        GridPane statistics = createStatisticsCard();
-        VBox records = createRecordsCard();
-
-        VBox center = new VBox(16, profile, statistics, records);
-        center.setPadding(new Insets(10, 24, 18, 24));
-        VBox.setVgrow(records, Priority.ALWAYS);
-        return center;
-    }
-
-    private HBox createProfileCard() {
-        Node avatar = createProfileAvatar(); // [수정] 프로필 이미지 사용
-
-        Label nickname = new Label("1P의 전적");
-        nickname.setStyle("-fx-text-fill: " + TEXT + "; -fx-font-size: 20px; -fx-font-weight: bold;");
-        Label userId = new Label("2인 대전 · 1P 기준 승패");
-        userId.setStyle("-fx-text-fill: " + MUTED + "; -fx-font-size: 13px;");
-        Label status = new Label("MySQL 저장 기록");
-        status.setStyle("-fx-text-fill: " + WIN + "; -fx-font-size: 12px; -fx-font-weight: bold;");
-        VBox info = new VBox(5, nickname, userId, status);
-        info.setAlignment(Pos.CENTER_LEFT);
-
-        HBox card = new HBox(18, avatar, info);
-        card.setAlignment(Pos.CENTER_LEFT);
-        card.setPadding(new Insets(18));
-        card.setStyle(cardStyle());
-        return card;
-    }
-
-    private Node createProfileAvatar() { // [추가] 프로필 이미지 로딩
-        URL resource = RecodeWindow.class.getResource("/omokgame/assets/profile.png"); // [정리] 자료형을 직접 적는다.
-        if (resource == null) {
-            return new Circle(36, Color.web(ACCENT)); // [추가] 이미지 누락 시 대체 표시
-        }
-        Image image = new Image(resource.toExternalForm()); // [추가] 이미지 읽기
-        ImageView avatar = new ImageView(image); // [추가] 화면 요소 생성
-        avatar.setFitWidth(72); // [추가] 너비
-        avatar.setFitHeight(72); // [추가] 높이
-        avatar.setPreserveRatio(true); // [추가] 비율 유지
-        avatar.setClip(new Circle(36, 36, 36)); // [추가] 원형 표시
-        avatar.setAccessibleText("흑돌과 백돌 프로필"); // [추가] 접근성 설명
-        return avatar; // [추가] 프로필 반환
-    }
-
-    private GridPane createStatisticsCard() {
-        GridPane stats = new GridPane();
-        stats.setHgap(14);
-        stats.setVgap(12);
-        stats.setPadding(new Insets(18));
-        stats.setStyle(cardStyle());
-
-        totalGamesValue = addStatistic(stats, 0, "전체 경기", "0", "");
-        winsValue = addStatistic(stats, 1, "승리", "0", WIN);
-        lossesValue = addStatistic(stats, 2, "패배", "0", LOSS);
-
-        Label rateLabel = new Label("승률");
-        rateLabel.setStyle("-fx-text-fill: " + TEXT + "; -fx-font-size: 13px; -fx-font-weight: bold;");
-        winRateValue = new Label("0.0%");
-        winRateValue.setStyle("-fx-text-fill: " + ACCENT + "; -fx-font-size: 20px; -fx-font-weight: bold;");
-        VBox rateDisplay = new VBox(4, rateLabel, winRateValue);
-        HBox.setHgrow(rateDisplay, Priority.ALWAYS);
-        winRateFill = new Region();
-        winRateFill.setMaxWidth(Double.MAX_VALUE);
-        winRateFill.setStyle("-fx-background-color: " + ACCENT + "; -fx-background-radius: 7;");
-        winRateBar = new HBox(winRateFill);
-        winRateBar.setAlignment(Pos.CENTER_LEFT);
-        winRateBar.setMaxWidth(Double.MAX_VALUE);
-        winRateBar.setPrefHeight(14);
-        winRateBar.setStyle("-fx-background-color: " + TRACK + "; -fx-background-radius: 7; -fx-border-color: " + BORDER + "; -fx-border-radius: 7;");
-        winRateFill.prefWidthProperty().bind(winRateBar.widthProperty().subtract(2).multiply(0));
-        Label zero = new Label("0%"); zero.setStyle("-fx-text-fill: " + MUTED + "; -fx-font-size: 10px;");
-        Label hundred = new Label("100%"); hundred.setStyle("-fx-text-fill: " + MUTED + "; -fx-font-size: 10px;");
-        Region scaleSpacer = new Region(); HBox.setHgrow(scaleSpacer, Priority.ALWAYS);
-        HBox scale = new HBox(zero, scaleSpacer, hundred);
-        VBox rateGraph = new VBox(5, winRateBar, scale);
-        stats.add(rateDisplay, 0, 2, 3, 1);
-        stats.add(rateGraph, 0, 3, 3, 1);
-        return stats;
-    }
-
-    private Label addStatistic(GridPane grid, int column, String labelText, String value, String color) {
-        Label label = new Label(labelText);
-        label.setStyle("-fx-text-fill: " + MUTED + "; -fx-font-size: 12px;");
-        Label number = new Label(value);
-        // [정리] 빈 문자열을 앞뒤로 더하던 중복 표현을 없앤다.
-        number.setStyle("-fx-text-fill: " + (color.isEmpty() ? TEXT : color)
-                + "; -fx-font-size: 22px; -fx-font-weight: bold;");
-        VBox item = new VBox(5, label, number);
-        grid.add(item, column, 0);
-        GridPane.setHgrow(item, Priority.ALWAYS);
-        return number;
-    }
-
-    private VBox createRecordsCard() {
-        Label heading = new Label("경기 기록");
-        heading.setStyle("-fx-text-fill: " + TEXT + "; -fx-font-size: 16px; -fx-font-weight: bold;");
-
-        resultFilter = new ComboBox<>(FXCollections.observableArrayList("전체 결과", "승리", "패배", "무승부"));
-        resultFilter.getSelectionModel().selectFirst();
-        resultFilter.setStyle(fieldStyle());
-        resultFilter.setOnAction(event -> refreshMatches());
-
-        datePicker = new DatePicker();
-        datePicker.setPromptText("날짜");
-        datePicker.setStyle(fieldStyle());
-        datePicker.valueProperty().addListener((observable, oldValue, newValue) -> refreshMatches());
-
-        opponentFilter = new TextField();
-        opponentFilter.setPromptText("상대 (예: 2P)");
-        opponentFilter.setStyle(fieldStyle());
-        opponentFilter.textProperty().addListener((observable, oldValue, newValue) -> refreshMatches());
-
-        Button search = new Button("검색");
-        search.setStyle(buttonStyle(true));
-        search.setOnAction(event -> refreshMatches());
-        HBox filters = new HBox(10, resultFilter, datePicker, opponentFilter, search);
-        filters.setAlignment(Pos.CENTER_LEFT);
-        HBox.setHgrow(opponentFilter, Priority.ALWAYS);
-
-        configureTable();
-        pagination.setMaxPageIndicatorCount(7);
-        pagination.setStyle("-fx-page-information-visible: false;");
-        pagination.currentPageIndexProperty().addListener((observable, oldValue, newValue) -> showPage(newValue.intValue()));
-
-        VBox card = new VBox(14, heading, filters, table, pagination);
-        card.setPadding(new Insets(18));
-        card.setStyle(cardStyle());
-        VBox.setVgrow(table, Priority.ALWAYS);
-        return card;
-    }
-
+    
+    // 표에는 경기 시간, 승자, 착수 수만 표시
+    // 연결: MatchRecord.java의 durationSeconds(), winnerPlayer(), moveCount()로 표의 세 열 구성
     private void configureTable() {
-        TableColumn<DisplayMatchRecord, String> date = column("날짜", DisplayMatchRecord::date, 190);
-        TableColumn<DisplayMatchRecord, String> opponent = column("상대", DisplayMatchRecord::opponent, 180);
-        TableColumn<DisplayMatchRecord, String> result = column("결과", DisplayMatchRecord::result, 100);
-        result.setCellFactory(column -> new javafx.scene.control.TableCell<>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                // [정리] 빈 칸, 승리, 패배를 순서대로 확인한다.
-                if (empty) {
-                    setText(null);
-                    setStyle("");
-                    return;
-                }
-                setText(item);
-                String color = MUTED;
-                if ("승리".equals(item)) {
-                    color = WIN;
-                } else if ("패배".equals(item)) {
-                    color = LOSS;
-                }
-                setStyle("-fx-text-fill: " + color + "; -fx-font-weight: bold;");
-            }
+        TableColumn<MatchRecord, String> duration = new TableColumn<>("경기 시간");
+        duration.setCellValueFactory(data -> {
+            MatchRecord record = data.getValue();
+            int seconds = record.durationSeconds();
+            int minutes = seconds / 60;
+            int remainingSeconds = seconds % 60;
+            String time = minutes + "분 " + remainingSeconds + "초";
+            return new SimpleStringProperty(time);
         });
-        TableColumn<DisplayMatchRecord, String> color = column("돌 색", DisplayMatchRecord::stone, 100);
-        TableColumn<DisplayMatchRecord, String> duration = column("플레이 시간", DisplayMatchRecord::duration, 130);
-        table.getColumns().setAll(List.of(date, opponent, result, color, duration)); // 표의 열 목록을 지정한다.
+
+        TableColumn<MatchRecord, String> winner = new TableColumn<>("승자");
+        winner.setCellValueFactory(data -> {
+            int player = data.getValue().winnerPlayer();
+            String result;
+            if (player == 0) {
+                result = "무승부";
+            } else {
+                result = player + "P 승리";
+            }
+            return new SimpleStringProperty(result);
+        });
+
+        TableColumn<MatchRecord, String> moves = new TableColumn<>("착수 수");
+        moves.setCellValueFactory(data -> {
+            int moveCount = data.getValue().moveCount();
+            return new SimpleStringProperty(moveCount + "수");
+        });
+
+        table.getColumns().setAll(List.of(duration, winner, moves));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-        table.setPlaceholder(new Label("표시할 경기 기록이 없습니다."));
-        table.skinProperty().addListener((observable, oldSkin, newSkin) ->
-                javafx.application.Platform.runLater(this::styleTableHeaders));
-        table.sceneProperty().addListener((observable, oldScene, newScene) ->
-                javafx.application.Platform.runLater(this::styleTableHeaders));
-        table.setStyle("-fx-background-color: transparent; -fx-control-inner-background: " + CARD
-                + "; -fx-text-background-color: " + TEXT + "; -fx-border-color: " + BORDER + "; -fx-border-radius: 8;"
-                + " -fx-table-header-border-color: " + BORDER + "; -fx-table-header-background-color: " + HEADER + ";");
+        table.setPlaceholder(new Label("저장된 경기 기록이 없습니다."));
     }
 
-    private void styleTableHeaders() {
-        table.lookupAll(".column-header").forEach(node -> {
-            node.setStyle("-fx-background-color: " + HEADER + "; -fx-size: 36px; -fx-border-color: " + BORDER + ";");
-            node.lookupAll(".label").forEach(label ->
-                    label.setStyle("-fx-text-fill: " + TEXT + "; -fx-font-weight: bold;"));
-        });
-        table.lookupAll(".column-header-background").forEach(node ->
-                node.setStyle("-fx-background-color: " + HEADER + ";"));
-    }
-
-    private TableColumn<DisplayMatchRecord, String> column(String title,
-                                                       java.util.function.Function<DisplayMatchRecord, String> getter,
-                                                       double width) {
-        TableColumn<DisplayMatchRecord, String> column = new TableColumn<>(title);
-        column.setCellValueFactory(data -> new SimpleStringProperty(getter.apply(data.getValue())));
-        column.setPrefWidth(width);
-        return column;
-    }
-
-    private void refreshMatches() {
-        if (table.getColumns().isEmpty()) return;
-        loadMatches();
-        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 코드 정리 시작 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
-        String result = resultFilter.getValue();
-        String opponent = opponentFilter.getText().trim().toLowerCase(Locale.ROOT);
-        LocalDate date = datePicker.getValue();
-        filteredMatches = new ArrayList<>();
-        for (DisplayMatchRecord match : allMatches) {
-            if (result != null && !"전체 결과".equals(result) && !result.equals(match.result())) {
-                continue; // 선택한 승패와 다르면 제외한다.
-            }
-            if (!match.opponent().toLowerCase(Locale.ROOT).contains(opponent)) {
-                continue; // 입력한 상대 이름이 없으면 제외한다.
-            }
-            if (date != null && !match.date().startsWith(date.toString())) {
-                continue; // 선택한 날짜와 다르면 제외한다.
-            }
-            filteredMatches.add(match);
-        }
-        int pages = (filteredMatches.size() + PAGE_SIZE - 1) / PAGE_SIZE;
-        if (pages == 0) { pages = 1; }
-        //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ 코드 정리 끝 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ//
-        pagination.setPageCount(pages);
-        if (pagination.getCurrentPageIndex() >= pages) pagination.setCurrentPageIndex(0);
-        showPage(pagination.getCurrentPageIndex());
-    }
-
+    
+    // 최근 1,000경기를 읽고 1P 승률 계산
+    // 연결: MatchRecordRepository.java의 findRecent(1000) → DB 기록 표시와 승률 계산
     private void loadMatches() {
-        if (recordsLoaded) return;
-        recordsLoaded = true;
         try {
             List<MatchRecord> records = recordRepository.findRecent(1000);
-            List<DisplayMatchRecord> loaded = new ArrayList<>();
+            table.getItems().setAll(records);
+
             int wins = 0;
-            int losses = 0;
             for (MatchRecord record : records) {
-                String result;
-                if (record.winnerPlayer() == 0) {
-                    result = "무승부";
-                } else if (record.winnerPlayer() == 1) {
-                    result = "승리";
+                if (record.winnerPlayer() == 1) {
                     wins++;
-                } else {
-                    result = "패배";
-                    losses++;
                 }
-                // [정리] 중첩된 조건식 대신 if문으로 돌 색을 구한다.
-                String stone = "-";
-                if ("BLACK".equals(record.winnerColor())) {
-                    stone = "흑";
-                } else if ("WHITE".equals(record.winnerColor())) {
-                    stone = "백";
-                }
-                String duration = String.format(Locale.ROOT, "%02d분 %02d초",
-                        record.durationSeconds() / 60, record.durationSeconds() % 60);
-                loaded.add(new DisplayMatchRecord(record.playedAt().format(DISPLAY_DATE_FORMAT), "2P",
-                        result, stone, duration));
             }
-            allMatches.setAll(loaded);
-            double rate = records.isEmpty() ? 0 : wins * 100.0 / records.size();
-            totalGamesValue.setText(Integer.toString(records.size()));
-            winsValue.setText(Integer.toString(wins));
-            lossesValue.setText(Integer.toString(losses));
-            winRateValue.setText(String.format(Locale.ROOT, "%.1f%%", rate));
-            winRateFill.prefWidthProperty().unbind();
-            winRateFill.prefWidthProperty().bind(winRateBar.widthProperty().subtract(2).multiply(rate / 100.0));
-        } catch (SQLException | IllegalStateException e) {
-            allMatches.clear();
-            table.setPlaceholder(new Label("전적을 불러오지 못했습니다. MySQL 연결 설정을 확인하세요.\n" + e.getMessage())); // 빈 기록과 연결 실패를 구분해서 알린다.
-            totalGamesValue.setText("-");
-            winsValue.setText("-");
-            lossesValue.setText("-");
-            winRateValue.setText("-");
+            int totalGames = records.size();
+            double rate = 0;
+            // 기록이 없으면 승률은 0으로 표시
+            if (totalGames > 0) {
+                // 중요: 1P 승리 수 ÷ 조회한 전체 경기 수. 무승부도 전체 경기 수에 포함
+                rate = wins * 100.0 / totalGames;
+            }
+            rate = Math.round(rate * 10) / 10.0;
+            winRate.setText("1P 승률: " + rate + "% (" + wins + "승 / " + totalGames + "경기)");
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
     }
-
-    private void showPage(int page) {
-        if (filteredMatches == null) return;
-        int start = Math.min(page * PAGE_SIZE, filteredMatches.size());
-        int end = Math.min(start + PAGE_SIZE, filteredMatches.size());
-        table.setItems(FXCollections.observableArrayList(filteredMatches.subList(start, end)));
-    }
-
-    private String cardStyle() {
-        return "-fx-background-color: " + CARD + "; -fx-background-radius: 14; -fx-border-radius: 14;";
-    }
-
-    private String fieldStyle() {
-        return "-fx-background-color: " + FIELD + "; -fx-text-fill: " + TEXT + "; -fx-prompt-text-fill: " + MUTED
-                + "; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + BORDER + ";";
-    }
-
-    private String buttonStyle(boolean primary) {
-        return primary
-                ? "-fx-background-color: " + ACCENT + "; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8;"
-                : "-fx-background-color: " + HEADER + "; -fx-text-fill: " + TEXT + "; -fx-background-radius: 8;";
-    }
-
-    private record DisplayMatchRecord(String date, String opponent, String result, String stone, String duration) { }
 
     public static void main(String[] args) {
         launch(args);

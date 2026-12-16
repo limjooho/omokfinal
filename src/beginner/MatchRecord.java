@@ -1,14 +1,19 @@
 package beginner;
 
-import java.time.LocalDateTime;
+import java.time.*;
 
-// DB에서 읽은 한 경기의 전적을 담는 자료형이다.
+
+// DB에서 읽은 경기 한 판의 결과
+// 연결: MatchRecordRepository.java의 findRecent()에서 생성 → RecodeWindow.java의 표와 승률 계산에 사용
 public record MatchRecord(
-        long matchId,                 // 경기 번호
-        LocalDateTime playedAt,       // 경기한 날짜와 시간
-        int winnerPlayer,             // 승자: 1P, 2P, 무승부(0)
-        String winnerColor,           // 승리한 돌 색: BLACK, WHITE; 무승부는 null
-        int durationSeconds,          // 경기 시간(초)
-        int moveCount                 // 놓은 돌의 수
+        long matchId,                 
+        LocalDateTime playedAt,       
+        // 1은 1P 승리, 2는 2P 승리, 0은 무승부
+        int winnerPlayer,             
+        // 승리한 돌 색. 무승부는 null
+        String winnerColor,           
+        // 경기 시간은 초 단위
+        int durationSeconds,          
+        int moveCount                 
 ) {
 }
